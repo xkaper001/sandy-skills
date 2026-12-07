@@ -29,6 +29,30 @@
       "category": "discovery"
     },
     {
+      "name": "reporting",
+      "source": {
+        "source": "local",
+        "path": "./plugins/reporting"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "reporting"
+    },
+    {
+      "name": "web-methodology",
+      "source": {
+        "source": "local",
+        "path": "./plugins/web-methodology"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "methodology"
+    },
+    {
       "name": "whatweb",
       "source": {
         "source": "local",

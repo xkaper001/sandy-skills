@@ -8,6 +8,10 @@ export const ROOT = join(import.meta.dir, "..");
 export type Risk = "passive" | "active" | "intrusive";
 export const RISKS: Risk[] = ["passive", "active", "intrusive"];
 export const riskRank = (r: string) => RISKS.indexOf(r as Risk);
+/** tool: mapped to a tool on the host, installed automatically when it is detected.
+ *  standalone: workflows, methodology, reporting; installed on request (or for everyone with autoInstall). */
+export type Kind = "tool" | "standalone";
+export const KINDS: Kind[] = ["tool", "standalone"];
 
 export interface RegistryConfig {
   marketplace: string; displayName: string; description: string;
@@ -18,6 +22,7 @@ export interface RegistryConfig {
 export interface ToolReq { id: string; bin: string; versions?: string }
 export interface PluginSpec {
   name: string; displayName: string; version: string; description: string; category: string;
+  kind: Kind; autoInstall?: boolean;
   keywords?: string[]; tools: ToolReq[]; risk: Risk; sandy: string; license: string;
 }
 export interface Frontmatter {

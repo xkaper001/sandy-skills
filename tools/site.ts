@@ -20,7 +20,7 @@ const RISK_NOTE: Record<string, string> = {
 };
 
 export const installCommands = (c: RegistryConfig, p: Plugin, skill?: Skill) => [
-  { client: "Sandy", cmd: p.spec.tools.length ? `# installs automatically when ${p.spec.tools.map((t) => t.bin).join(", ")} is detected on your tools host\n/skills` : "# installed automatically with Sandy\n/skills" },
+  { client: "Sandy", cmd: p.spec.kind === "tool" ? `# installs automatically when ${p.spec.tools.map((t) => t.bin).join(", ")} is detected on your tools host\n/skills` : p.spec.autoInstall ? "# installed automatically for everyone\n/skills" : `# standalone: open /skills, select ${p.spec.name}, press i\n/skills` },
   { client: "npx skills", cmd: skill ? `npx skills add ${c.repo} --skill ${skill.name}` : `npx skills add ${c.repo} ${p.skills.map((s) => `--skill ${s.name}`).join(" ")}` },
   { client: "Claude Code", cmd: `/plugin marketplace add ${c.repo}\n/plugin install ${p.spec.name}@${c.marketplace}` },
   { client: "Codex", cmd: `codex plugin marketplace add ${c.repo}\ncodex plugin add ${p.spec.name}@${c.marketplace}` },
@@ -40,6 +40,8 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0}th,td{tex
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;margin-top:14px}
 .card{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;color:var(--text)}a.card:hover{border-color:var(--bright);text-decoration:none}
 .card h3{margin:0 0 6px}.card p{margin:0;color:var(--muted);font-size:14px}
+.kind-tool{color:var(--soft);border-color:#9f1239}.kind-standalone{color:#93c5fd;border-color:#1e3a8a}
+.chips{display:flex;gap:8px;margin-top:14px}.chip{font:13px var(--mono);background:var(--card);border:1px solid var(--line2);color:var(--muted);border-radius:999px;padding:5px 12px;cursor:pointer}.chip.on{border-color:var(--bright);color:var(--text)}
 .tag{display:inline-block;font:11px var(--mono);padding:2px 8px;border-radius:999px;border:1px solid var(--line2);color:var(--muted);margin:0 4px 4px 0}
 .risk-passive{color:var(--ok);border-color:#166534}.risk-active{color:var(--warn);border-color:#854d0e}.risk-intrusive{color:var(--bright);border-color:#9f1239}
 .install{display:grid;gap:10px;margin:14px 0}.install .row{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
@@ -52,7 +54,10 @@ article{border-top:1px solid var(--line);margin-top:26px;padding-top:6px}
 footer{margin-top:60px;padding-top:16px;border-top:1px solid var(--line);color:var(--subtle);font-size:13px}`;
 
 const COPY_JS = `document.addEventListener("click",e=>{const b=e.target.closest("button.copy");if(!b)return;navigator.clipboard.writeText(b.parentElement.nextElementSibling.innerText).then(()=>{b.textContent="copied";setTimeout(()=>b.textContent="copy",1200)})});
-const q=document.querySelector("input.search");if(q)q.addEventListener("input",()=>{const v=q.value.toLowerCase();document.querySelectorAll("[data-search]").forEach(el=>{el.style.display=el.dataset.search.includes(v)?"":"none"})});`;
+let kind="all";const q=document.querySelector("input.search");
+function apply(){const v=q?q.value.toLowerCase():"";document.querySelectorAll("[data-search]").forEach(el=>{el.style.display=el.dataset.search.includes(v)&&(kind==="all"||el.dataset.kind===kind)?"":"none"});document.querySelectorAll("section[data-kind-section]").forEach(s=>{s.style.display=kind==="all"||s.dataset.kindSection===kind?"":"none"})}
+if(q)q.addEventListener("input",apply);
+document.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{kind=c.dataset.kind;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===c));apply()}));`;
 
 function page(c: RegistryConfig, o: { title: string; description: string; path: string; body: string; jsonld?: unknown }) {
   const url = `${c.siteUrl}${o.path}`;
@@ -72,7 +77,9 @@ ${o.body}
 const installBlock = (c: RegistryConfig, p: Plugin, s?: Skill) => `<div class="install">${installCommands(c, p, s).map((r) =>
   `<div class="row"><div class="client">${esc(r.client)}<button class="copy" type="button">copy</button></div><pre><code>${esc(r.cmd)}</code></pre></div>`).join("")}</div>`;
 const riskTag = (r: string) => `<span class="tag risk-${esc(r)}">${esc(r)}</span>`;
-const toolTags = (p: Plugin) => p.spec.tools.map((t) => `<span class="tag">${esc(t.bin)}${t.versions ? ` ${esc(t.versions)}` : ""}</span>`).join("") || `<span class="tag">any host</span>`;
+const KIND_LABEL = { tool: "Tool skills", standalone: "Standalone" } as const;
+const kindTag = (p: Plugin) => `<span class="tag kind-${p.spec.kind}">${p.spec.kind === "tool" ? "tool" : "standalone"}</span>`;
+const toolTags = (p: Plugin) => p.spec.tools.map((t) => `<span class="tag">${esc(t.bin)}${t.versions ? ` ${esc(t.versions)}` : ""}</span>`).join("");
 
 /**
  * Cloudflare static-asset headers. index.json and its signature are fetched by Sandy and by other
@@ -125,12 +132,14 @@ export function buildSite(outDir: string, root = ROOT) {
     body: `<h1>Skills for authorised pentesting, maintained in one place</h1>
 <p class="lede">${esc(c.description)} Every skill is a standard Agent Skills folder (SKILL.md), so it works in Sandy, Claude Code, Codex and any agent that <code>npx skills</code> supports.</p>
 <input class="search" type="search" placeholder="Search ${skillCount} skills, e.g. nmap, fingerprint, report" aria-label="Search skills">
+<div class="chips" role="group" aria-label="Filter by type"><button class="chip on" data-kind="all" type="button">All</button><button class="chip" data-kind="tool" type="button">Tool skills</button><button class="chip" data-kind="standalone" type="button">Standalone</button></div>
 <h2 id="plugins">Plugins</h2>
-${cats.map((cat) => `<h3>${esc(cat[0]!.toUpperCase() + cat.slice(1))}</h3><div class="grid">${ps.filter((p) => p.spec.category === cat).map((p) =>
-  `<a class="card" href="/plugins/${esc(p.spec.name)}/" data-search="${esc([p.spec.name, p.spec.description, ...(p.spec.keywords ?? []), ...p.skills.map((s) => s.name + " " + s.frontmatter.description)].join(" ").toLowerCase())}"><h3>${esc(p.spec.displayName)} <span class="meta">v${esc(p.spec.version)}</span></h3><p>${esc(p.spec.description)}</p><p style="margin-top:8px">${riskTag(p.spec.risk)}${toolTags(p)}<span class="tag">${p.skills.length} skills</span></p></a>`).join("")}</div>`).join("")}
+${(["tool", "standalone"] as const).map((kind) => `<section data-kind-section="${kind}"><h2>${KIND_LABEL[kind]}</h2><p class="meta">${kind === "tool" ? "Mapped to a tool. Sandy installs them automatically when it detects the tool on your tools host." : "Workflows, methodology and reporting, not tied to a tool. Install the ones you want."}</p>
+${cats.filter((cat) => ps.some((p) => p.spec.kind === kind && p.spec.category === cat)).map((cat) => `<h3>${esc(cat[0]!.toUpperCase() + cat.slice(1))}</h3><div class="grid">${ps.filter((p) => p.spec.kind === kind && p.spec.category === cat).map((p) =>
+  `<a class="card" href="/plugins/${esc(p.spec.name)}/" data-kind="${p.spec.kind}" data-search="${esc([p.spec.name, p.spec.description, ...(p.spec.keywords ?? []), ...p.skills.map((s) => s.name + " " + s.frontmatter.description)].join(" ").toLowerCase())}"><h3>${esc(p.spec.displayName)} <span class="meta">v${esc(p.spec.version)}</span></h3><p>${esc(p.spec.description)}</p><p style="margin-top:8px">${kindTag(p)}${riskTag(p.spec.risk)}${toolTags(p)}<span class="tag">${p.skills.length} skills</span></p></a>`).join("")}</div>`).join("")}</section>`).join("")}
 <h2 id="install">Install anywhere</h2>
 <table><tr><th>Client</th><th>Everything</th></tr>
-<tr><td>Sandy</td><td>Automatic. Sandy installs the plugin for each tool it detects on your tools host, and verifies the signed index first.</td></tr>
+<tr><td>Sandy</td><td>Tool skills install automatically for each tool Sandy detects on your tools host. Standalone skills install from <code>/skills</code> with <code>i</code>. Sandy verifies the signed index first.</td></tr>
 <tr><td>npx skills</td><td><code>npx skills add ${esc(c.repo)}</code></td></tr>
 <tr><td>Claude Code</td><td><code>/plugin marketplace add ${esc(c.repo)}</code> then <code>/plugin install &lt;plugin&gt;@${esc(c.marketplace)}</code></td></tr>
 <tr><td>Codex</td><td><code>codex plugin marketplace add ${esc(c.repo)}</code> then <code>codex plugin add &lt;plugin&gt;@${esc(c.marketplace)}</code></td></tr></table>
@@ -146,7 +155,7 @@ ${cats.map((cat) => `<h3>${esc(cat[0]!.toUpperCase() + cat.slice(1))}</h3><div c
       title: `${p.spec.displayName} skills · ${c.displayName}`, description: p.spec.description, path,
       jsonld: { "@context": "https://schema.org", "@type": "SoftwareSourceCode", name: `${p.spec.displayName} skills`, description: p.spec.description, version: p.spec.version, license: p.spec.license, codeRepository: `https://github.com/${c.repo}`, url: `${c.siteUrl}${path}`, programmingLanguage: "Markdown" },
       body: `<h1>${esc(p.spec.displayName)}</h1><p class="lede">${esc(p.spec.description)}</p>
-<p>${riskTag(p.spec.risk)}${toolTags(p)}<span class="tag">v${esc(p.spec.version)}</span><span class="tag">${esc(p.spec.license)}</span></p>
+<p>${kindTag(p)}${riskTag(p.spec.risk)}${toolTags(p)}<span class="tag">v${esc(p.spec.version)}</span><span class="tag">${esc(p.spec.license)}</span></p>
 <p class="meta">${esc(RISK_NOTE[p.spec.risk] ?? "")} <a href="${esc(src)}">Source at ${esc(tagFor(p.spec))}</a></p>
 <h2>Install</h2>${installBlock(c, p)}
 <h2>Skills</h2><div class="grid">${p.skills.map((s) => `<a class="card" href="/skills/${esc(s.name)}/"><h3>${esc(s.name)}</h3><p>${esc(String(s.frontmatter.description ?? ""))}</p><p style="margin-top:8px">${riskTag(meta(s, "sandy.risk") ?? p.spec.risk)}</p></a>`).join("")}</div>`,
@@ -183,7 +192,7 @@ ${cats.map((cat) => `<h3>${esc(cat[0]!.toUpperCase() + cat.slice(1))}</h3><div c
   write("_headers", headersFile());
   write("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${c.siteUrl}/sitemap.xml\n`);
   write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${esc(c.siteUrl + u)}</loc></url>`).join("\n")}\n</urlset>\n`);
-  write("llms.txt", `# ${c.displayName}\n\n> ${c.description} Skills use the open Agent Skills format (SKILL.md) and are for authorised security testing only.\n\nInstall: \`npx skills add ${c.repo}\`, Claude Code \`/plugin marketplace add ${c.repo}\`, Codex \`codex plugin marketplace add ${c.repo}\`.\n\n${ps.map((p) => `## ${p.spec.displayName} (${p.spec.risk})\n\n${p.spec.description}\n\n${p.skills.map((s) => `- [${s.name}](${c.siteUrl}/skills/${s.name}/): ${String(s.frontmatter.description ?? "")}`).join("\n")}`).join("\n\n")}\n`);
+  write("llms.txt", `# ${c.displayName}\n\n> ${c.description} Skills use the open Agent Skills format (SKILL.md) and are for authorised security testing only.\n\nInstall: \`npx skills add ${c.repo}\`, Claude Code \`/plugin marketplace add ${c.repo}\`, Codex \`codex plugin marketplace add ${c.repo}\`.\n\n${ps.map((p) => `## ${p.spec.displayName} (${p.spec.kind}, ${p.spec.risk})\n\n${p.spec.description}\n\n${p.skills.map((s) => `- [${s.name}](${c.siteUrl}/skills/${s.name}/): ${String(s.frontmatter.description ?? "")}`).join("\n")}`).join("\n\n")}\n`);
   for (const f of ["index.json", "index.json.sig"]) if (existsSync(join(root, "dist", f))) copyFileSync(join(root, "dist", f), join(outDir, f));
   return { pages: urls.length, outDir };
 }

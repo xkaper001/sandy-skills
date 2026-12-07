@@ -36,6 +36,22 @@ test("lint catches spec and policy violations", () => {
     "link ../../secret.md", "scripts/ is not allowed", "file type .sh", "AWS access key", "domain target.acme-corp.com", "lower than its riskiest skill"]) expect(msgs).toContain(want);
 });
 
+test("plugin kinds: tool plugins need tools, standalone ones must not have them, autoInstall is passive standalone only", () => {
+  const d = copyRepo();
+  const set = (name: string, f: (y: string) => string) => { const p = join(d, `plugins/${name}/sandy.plugin.yaml`); writeFileSync(p, f(readFileSync(p, "utf8"))); };
+  set("nmap", (y) => y.replace("kind: tool", "kind: standalone"));
+  set("reporting", (y) => y.replace("kind: standalone", "kind: tool"));
+  set("web-methodology", (y) => y.replace("kind: standalone", "kind: standalone\nautoInstall: true"));
+  set("whatweb", (y) => y.replace("kind: tool", "kind: plugin"));
+  const msg = (n: string) => lintPlugin(loadPlugins(d).find((p) => p.spec.name === n)!, d).map((p) => p.message).join("\n");
+  expect(msg("nmap")).toContain("must not declare tools");
+  expect(msg("reporting")).toContain("must declare at least one tool");
+  expect(msg("web-methodology")).toContain("only passive standalone plugins");
+  expect(msg("whatweb")).toContain("kind must be one of");
+  const idx = registryIndex(loadConfig(), loadPlugins());
+  expect(idx.plugins.map((p) => [p.name, p.kind, p.autoInstall])).toEqual([["core", "standalone", true], ["nmap", "tool", false], ["reporting", "standalone", false], ["web-methodology", "standalone", false], ["whatweb", "tool", false]]);
+});
+
 test("a valid new skill passes", () => {
   const d = copyRepo();
   mkdirSync(join(d, "plugins/core/skills/new-skill"));

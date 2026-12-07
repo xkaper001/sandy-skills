@@ -4,7 +4,7 @@
 //   bun tools/lint.ts --base <ref>    also require a version bump for plugins changed since <ref>
 import { lstatSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative, extname } from "node:path";
-import { ROOT, RISKS, loadPlugins, meta, riskRank, skillTools, walk, type Plugin } from "./lib.ts";
+import { ROOT, RISKS, KINDS, loadPlugins, meta, riskRank, skillTools, walk, type Plugin } from "./lib.ts";
 
 export const AUTHORISED_USE = "Use this skill only for targets the operator is authorised to test, inside the approved scope and rules of engagement. Before suggesting anything that sends traffic to a target, confirm the target is in scope and not excluded. Prefer saved evidence over new traffic. If you cannot run commands yourself, give the operator the exact command and say what it will send.";
 
@@ -50,6 +50,11 @@ export function lintPlugin(p: Plugin, root = ROOT): Problem[] {
   if (!s.description || s.description.length > 1024) add(rel, "plugin description is required (≤1024 chars)");
   if (!RISKS.includes(s.risk)) add(rel, `risk must be one of ${RISKS.join(", ")}`);
   if (!s.license) add(rel, "license is required");
+  if (!KINDS.includes(s.kind)) add(rel, `kind must be one of ${KINDS.join(", ")}`);
+  else if (s.kind === "tool" && !s.tools.length) add(rel, "a tool plugin must declare at least one tool");
+  else if (s.kind === "standalone" && s.tools.length) add(rel, "a standalone plugin must not declare tools (make it kind: tool)");
+  if (s.autoInstall !== undefined && (typeof s.autoInstall !== "boolean" || s.kind !== "standalone")) add(rel, "autoInstall is a boolean for standalone plugins only (tool plugins install when their tool is detected)");
+  if (s.autoInstall && s.risk !== "passive") add(rel, "only passive standalone plugins may install for everyone (autoInstall)");
   for (const t of s.tools) if (!NAME_RE.test(t.id) || !t.bin) add(rel, `tool ${JSON.stringify(t)} needs a kebab-case id and a bin`);
   if (!p.skills.length) add(rel, "plugin has no skills");
 

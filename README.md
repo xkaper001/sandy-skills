@@ -2,16 +2,23 @@
 
 Maintainer-curated skills for **authorised** penetration testing, one plugin per tool. Every skill is a standard [Agent Skills](https://agentskills.io/specification) folder (`SKILL.md`), so the same commit installs in Sandy, Claude Code, Codex, and any agent `npx skills` supports.
 
-| Plugin | Risk | Tools | Skills |
-|---|---|---|---|
-| `core` | passive | any | scope-check, evidence-review, finding-writeup |
-| `nmap` | active | nmap ≥ 7.80 | nmap-scan-planning, nmap-xml-triage, nmap-nse-selection |
-| `whatweb` | active | whatweb ≥ 0.5 | whatweb-fingerprinting, whatweb-results-triage |
+There are two kinds of plugin:
+
+- **Tool skills** (`kind: tool`) are mapped to a tool. Sandy installs them automatically when it detects that tool on the tools host.
+- **Standalone skills** (`kind: standalone`) are workflows, methodology and reporting, not tied to a tool. Users install the ones they want; a passive standalone plugin can set `autoInstall: true` to be installed for everyone (only `core` does).
+
+| Plugin | Kind | Risk | Tools | Skills |
+|---|---|---|---|---|
+| `core` | standalone, for everyone | passive | — | scope-check, evidence-review, finding-writeup |
+| `reporting` | standalone | passive | — | executive-summary, remediation-plan |
+| `web-methodology` | standalone | active | — | web-test-plan |
+| `nmap` | tool | active | nmap ≥ 7.80 | nmap-scan-planning, nmap-xml-triage, nmap-nse-selection |
+| `whatweb` | tool | active | whatweb ≥ 0.5 | whatweb-fingerprinting, whatweb-results-triage |
 
 ## Install
 
 ```bash
-# Sandy: automatic. Sandy installs the plugin for every tool it detects on the tools host.
+# Sandy: tool skills install automatically for every tool it detects; standalone ones with `i` in /skills.
 
 # Any agent, through the open skills CLI
 npx skills add xkaper001/sandy-skills                         # pick interactively
@@ -52,7 +59,7 @@ wrangler.jsonc                      Cloudflare Worker config             (genera
 4. Bump `version` in the plugin's `sandy.plugin.yaml` (patch for wording, minor for new skills, major for renames/removals).
 5. Run `bun run build && bun run lint && bun test`, and commit the generated files.
 
-New tool? Copy `plugins/whatweb/`, change `sandy.plugin.yaml`, and make sure the tool `id` matches Sandy's catalog id so Sandy can map it to the host inventory.
+New tool? Copy `plugins/whatweb/` (`kind: tool`), change `sandy.plugin.yaml`, and make sure the tool `id` matches Sandy's catalog id so Sandy can map it to the host inventory. New workflow or methodology? Copy `plugins/reporting/` (`kind: standalone`, `tools: []`).
 
 ## Content rules (enforced by `tools/lint.ts`)
 

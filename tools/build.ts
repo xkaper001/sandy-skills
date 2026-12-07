@@ -34,7 +34,7 @@ export function portablePluginJson(c: RegistryConfig, p: Plugin) {
   };
 }
 
-const sandyMeta = (p: Plugin) => ({ sandy: { risk: p.spec.risk, tools: p.spec.tools, minSandy: p.spec.sandy } });
+const sandyMeta = (p: Plugin) => ({ sandy: { kind: p.spec.kind, risk: p.spec.risk, tools: p.spec.tools, minSandy: p.spec.sandy } });
 
 export function claudeMarketplace(c: RegistryConfig, ps: Plugin[]) {
   return {
@@ -44,7 +44,7 @@ export function claudeMarketplace(c: RegistryConfig, ps: Plugin[]) {
     plugins: ps.map((p) => ({
       name: p.spec.name, source: `./plugins/${p.spec.name}`, displayName: p.spec.displayName,
       description: p.spec.description, version: p.spec.version, category: p.spec.category,
-      tags: p.spec.keywords ?? [], license: p.spec.license,
+      tags: [p.spec.kind === "tool" ? "tool-skills" : "standalone", ...(p.spec.keywords ?? [])], license: p.spec.license,
       homepage: `${c.siteUrl}/plugins/${p.spec.name}/`,
       metadata: sandyMeta(p),
     })),
@@ -72,7 +72,7 @@ export function registryIndex(c: RegistryConfig, ps: Plugin[], generated = new D
       const ref = tagFor(p.spec);
       return {
         name: p.spec.name, displayName: p.spec.displayName, version: p.spec.version, description: p.spec.description,
-        category: p.spec.category, risk: p.spec.risk, tools: p.spec.tools, minSandy: p.spec.sandy, license: p.spec.license,
+        category: p.spec.category, kind: p.spec.kind, autoInstall: p.spec.kind === "standalone" && !!p.spec.autoInstall, risk: p.spec.risk, tools: p.spec.tools, minSandy: p.spec.sandy, license: p.spec.license,
         ref, baseUrl: local ? `file://${p.dir}` : `${c.rawBase}/${encodeURIComponent(ref)}/plugins/${p.spec.name}`,
         skills: p.skills.map((s) => ({ name: s.name, description: String(s.frontmatter.description ?? ""), risk: meta(s, "sandy.risk") ?? p.spec.risk, tools: skillTools(s) })),
         files: pluginFiles(p),

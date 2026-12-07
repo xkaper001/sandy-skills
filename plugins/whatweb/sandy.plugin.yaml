@@ -2,6 +2,7 @@ name: whatweb
 displayName: WhatWeb
 version: 0.1.0
 description: Plan WhatWeb fingerprinting at the right aggression level and turn saved WhatWeb output into technology and version leads.
+kind: tool
 category: web
 keywords: [whatweb, fingerprinting, web, recon]
 tools:

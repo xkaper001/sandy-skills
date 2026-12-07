@@ -1,0 +1,11 @@
+name: reporting
+displayName: Reporting
+version: 0.1.0
+description: Turn reviewed findings into client-ready writing. An executive summary for leadership and a prioritised remediation plan for engineering.
+kind: standalone
+category: reporting
+keywords: [report, executive-summary, remediation, pentest-report]
+tools: []
+risk: passive
+sandy: ">=0.2.0"
+license: Apache-2.0

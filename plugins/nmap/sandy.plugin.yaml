@@ -2,6 +2,7 @@ name: nmap
 displayName: Nmap
 version: 0.1.0
 description: Plan scoped Nmap runs, choose NSE scripts by risk category, and triage saved Nmap XML into cited leads.
+kind: tool
 category: discovery
 keywords: [nmap, port-scan, nse, recon]
 tools:

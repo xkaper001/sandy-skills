@@ -1,0 +1,29 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "web-methodology",
+  "version": "0.1.0",
+  "description": "Build a scoped, risk-aware web application test plan from the rules of engagement and saved recon, organised by the OWASP Web Security Testing Guide areas.",
+  "author": {
+    "name": "Sandy maintainers",
+    "url": "https://github.com/xkaper001/sandy-skills"
+  },
+  "homepage": "https://sandy-skills.xkaper.workers.dev/plugins/web-methodology/",
+  "repository": "https://github.com/xkaper001/sandy-skills",
+  "license": "Apache-2.0",
+  "keywords": [
+    "web",
+    "methodology",
+    "owasp",
+    "wstg",
+    "test-plan"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Web Test Methodology",
+        "shortDescription": "Build a scoped, risk-aware web application test plan from the rules of engagement and saved recon, organised by the OWASP Web Security Testing Guide areas.",
+        "category": "methodology"
+      }
+    }
+  }
+}

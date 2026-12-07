@@ -15,6 +15,7 @@
       "version": "0.1.0",
       "category": "workflow",
       "tags": [
+        "standalone",
         "pentest",
         "scope",
         "evidence",
@@ -24,6 +25,7 @@
       "homepage": "https://sandy-skills.xkaper.workers.dev/plugins/core/",
       "metadata": {
         "sandy": {
+          "kind": "standalone",
           "risk": "passive",
           "tools": [],
           "minSandy": ">=0.2.0"
@@ -38,6 +40,7 @@
       "version": "0.1.0",
       "category": "discovery",
       "tags": [
+        "tool-skills",
         "nmap",
         "port-scan",
         "nse",
@@ -47,6 +50,7 @@
       "homepage": "https://sandy-skills.xkaper.workers.dev/plugins/nmap/",
       "metadata": {
         "sandy": {
+          "kind": "tool",
           "risk": "active",
           "tools": [
             {
@@ -60,6 +64,57 @@
       }
     },
     {
+      "name": "reporting",
+      "source": "./plugins/reporting",
+      "displayName": "Reporting",
+      "description": "Turn reviewed findings into client-ready writing. An executive summary for leadership and a prioritised remediation plan for engineering.",
+      "version": "0.1.0",
+      "category": "reporting",
+      "tags": [
+        "standalone",
+        "report",
+        "executive-summary",
+        "remediation",
+        "pentest-report"
+      ],
+      "license": "Apache-2.0",
+      "homepage": "https://sandy-skills.xkaper.workers.dev/plugins/reporting/",
+      "metadata": {
+        "sandy": {
+          "kind": "standalone",
+          "risk": "passive",
+          "tools": [],
+          "minSandy": ">=0.2.0"
+        }
+      }
+    },
+    {
+      "name": "web-methodology",
+      "source": "./plugins/web-methodology",
+      "displayName": "Web Test Methodology",
+      "description": "Build a scoped, risk-aware web application test plan from the rules of engagement and saved recon, organised by the OWASP Web Security Testing Guide areas.",
+      "version": "0.1.0",
+      "category": "methodology",
+      "tags": [
+        "standalone",
+        "web",
+        "methodology",
+        "owasp",
+        "wstg",
+        "test-plan"
+      ],
+      "license": "Apache-2.0",
+      "homepage": "https://sandy-skills.xkaper.workers.dev/plugins/web-methodology/",
+      "metadata": {
+        "sandy": {
+          "kind": "standalone",
+          "risk": "active",
+          "tools": [],
+          "minSandy": ">=0.2.0"
+        }
+      }
+    },
+    {
       "name": "whatweb",
       "source": "./plugins/whatweb",
       "displayName": "WhatWeb",
@@ -67,6 +122,7 @@
       "version": "0.1.0",
       "category": "web",
       "tags": [
+        "tool-skills",
         "whatweb",
         "fingerprinting",
         "web",
@@ -76,6 +132,7 @@
       "homepage": "https://sandy-skills.xkaper.workers.dev/plugins/whatweb/",
       "metadata": {
         "sandy": {
+          "kind": "tool",
           "risk": "active",
           "tools": [
             {
