@@ -1,0 +1,44 @@
+{
+  "name": "sandy",
+  "interface": {
+    "displayName": "Sandy Skills"
+  },
+  "plugins": [
+    {
+      "name": "core",
+      "source": {
+        "source": "local",
+        "path": "./plugins/core"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "workflow"
+    },
+    {
+      "name": "nmap",
+      "source": {
+        "source": "local",
+        "path": "./plugins/nmap"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "discovery"
+    },
+    {
+      "name": "whatweb",
+      "source": {
+        "source": "local",
+        "path": "./plugins/whatweb"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "web"
+    }
+  ]
+}

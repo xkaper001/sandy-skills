@@ -1,0 +1,13 @@
+name: nmap
+displayName: Nmap
+version: 0.1.0
+description: Plan scoped Nmap runs, choose NSE scripts by risk category, and triage saved Nmap XML into cited leads.
+category: discovery
+keywords: [nmap, port-scan, nse, recon]
+tools:
+  - id: nmap
+    bin: nmap
+    versions: ">=7.80"
+risk: active
+sandy: ">=0.2.0"
+license: Apache-2.0

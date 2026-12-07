@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "sandy",
+  "description": "Maintainer-curated skills for authorised penetration testing, one plugin per tool.",
+  "owner": {
+    "name": "Sandy maintainers",
+    "url": "https://github.com/OWNER/sandy-skills"
+  },
+  "plugins": [
+    {
+      "name": "core",
+      "source": "./plugins/core",
+      "displayName": "Sandy Core",
+      "description": "Tool-agnostic skills for authorised engagements. Scope checks before any target-facing step, cited review of saved evidence, and finding write-ups.",
+      "version": "0.1.0",
+      "category": "workflow",
+      "tags": [
+        "pentest",
+        "scope",
+        "evidence",
+        "reporting"
+      ],
+      "license": "Apache-2.0",
+      "homepage": "https://skills.sandy.ai/plugins/core/",
+      "metadata": {
+        "sandy": {
+          "risk": "passive",
+          "tools": [],
+          "minSandy": ">=0.2.0"
+        }
+      }
+    },
+    {
+      "name": "nmap",
+      "source": "./plugins/nmap",
+      "displayName": "Nmap",
+      "description": "Plan scoped Nmap runs, choose NSE scripts by risk category, and triage saved Nmap XML into cited leads.",
+      "version": "0.1.0",
+      "category": "discovery",
+      "tags": [
+        "nmap",
+        "port-scan",
+        "nse",
+        "recon"
+      ],
+      "license": "Apache-2.0",
+      "homepage": "https://skills.sandy.ai/plugins/nmap/",
+      "metadata": {
+        "sandy": {
+          "risk": "active",
+          "tools": [
+            {
+              "id": "nmap",
+              "bin": "nmap",
+              "versions": ">=7.80"
+            }
+          ],
+          "minSandy": ">=0.2.0"
+        }
+      }
+    },
+    {
+      "name": "whatweb",
+      "source": "./plugins/whatweb",
+      "displayName": "WhatWeb",
+      "description": "Plan WhatWeb fingerprinting at the right aggression level and turn saved WhatWeb output into technology and version leads.",
+      "version": "0.1.0",
+      "category": "web",
+      "tags": [
+        "whatweb",
+        "fingerprinting",
+        "web",
+        "recon"
+      ],
+      "license": "Apache-2.0",
+      "homepage": "https://skills.sandy.ai/plugins/whatweb/",
+      "metadata": {
+        "sandy": {
+          "risk": "active",
+          "tools": [
+            {
+              "id": "whatweb",
+              "bin": "whatweb",
+              "versions": ">=0.5.0"
+            }
+          ],
+          "minSandy": ">=0.2.0"
+        }
+      }
+    }
+  ]
+}

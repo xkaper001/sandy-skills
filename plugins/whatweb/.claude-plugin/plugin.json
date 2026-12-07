@@ -1,0 +1,18 @@
+{
+  "name": "whatweb",
+  "version": "0.1.0",
+  "description": "Plan WhatWeb fingerprinting at the right aggression level and turn saved WhatWeb output into technology and version leads.",
+  "author": {
+    "name": "Sandy maintainers",
+    "url": "https://github.com/OWNER/sandy-skills"
+  },
+  "homepage": "https://skills.sandy.ai/plugins/whatweb/",
+  "repository": "https://github.com/OWNER/sandy-skills",
+  "license": "Apache-2.0",
+  "keywords": [
+    "whatweb",
+    "fingerprinting",
+    "web",
+    "recon"
+  ]
+}

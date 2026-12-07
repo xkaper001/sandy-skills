@@ -1,0 +1,162 @@
+#!/usr/bin/env bun
+// Static website for the registry (skills.<domain>), built from the same inputs as the manifests.
+//   bun tools/site.ts [outDir=dist/site]
+// If dist/index.json(.sig) exist they are published at the site root, so <siteUrl>/index.json is
+// the URL Sandy fetches. The domain comes from sandy.registry.yaml (siteUrl) and nowhere else.
+import { mkdirSync, writeFileSync, existsSync, copyFileSync, rmSync } from "node:fs";
+import { join } from "node:path";
+import { Marked } from "marked";
+import { ROOT, loadConfig, loadPlugins, meta, skillTools, tagFor, type Plugin, type RegistryConfig, type Skill } from "./lib.ts";
+
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+// Skill markdown is reviewed, but raw HTML in it is still shown as text, never rendered.
+const md = new Marked({ gfm: true, renderer: { html: ({ text }) => esc(text) } });
+
+const RISK_NOTE: Record<string, string> = {
+  passive: "Reads saved evidence only. Never sends traffic to a target.",
+  active: "Suggests commands that send traffic to a target. Scope check first.",
+  intrusive: "Suggests exploitation or brute force. Sandy keeps these off until enabled per workspace.",
+};
+
+export const installCommands = (c: RegistryConfig, p: Plugin, skill?: Skill) => [
+  { client: "Sandy", cmd: p.spec.tools.length ? `# installs automatically when ${p.spec.tools.map((t) => t.bin).join(", ")} is detected on your tools host\n/skills` : "# installed automatically with Sandy\n/skills" },
+  { client: "npx skills", cmd: skill ? `npx skills add ${c.repo} --skill ${skill.name}` : `npx skills add ${c.repo} ${p.skills.map((s) => `--skill ${s.name}`).join(" ")}` },
+  { client: "Claude Code", cmd: `/plugin marketplace add ${c.repo}\n/plugin install ${p.spec.name}@${c.marketplace}` },
+  { client: "Codex", cmd: `codex plugin marketplace add ${c.repo}\ncodex plugin add ${p.spec.name}@${c.marketplace}` },
+];
+
+const CSS = `:root{--bg:#09090b;--card:#111113;--card2:#18181b;--line:#27272a;--line2:#3f3f46;--text:#f4f4f5;--muted:#a1a1aa;--subtle:#71717a;--primary:#e11d48;--bright:#fb7185;--soft:#fda4af;--ok:#4ade80;--warn:#fbbf24;--mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;--sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--bright);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1000px;margin:0 auto;padding:28px 24px 80px}
+nav{display:flex;gap:18px;align-items:center;padding-bottom:18px;border-bottom:1px solid var(--line);font:14px var(--mono)}
+nav .brand{color:var(--bright);font-weight:600;letter-spacing:.04em}nav a{color:var(--muted)}
+h1{font-size:34px;line-height:1.15;margin:34px 0 10px;letter-spacing:-.01em}h2{font-size:20px;margin:34px 0 10px}h3{font-size:16px;margin:24px 0 6px}
+.lede{color:var(--muted);font-size:18px;max-width:720px;margin:0}
+code,pre{font-family:var(--mono);font-size:.88em}code{background:var(--card2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--soft)}
+pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow:auto}pre code{background:none;border:0;padding:0;color:#e4e4e7}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--subtle);font:500 12px var(--mono);text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;margin-top:14px}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;color:var(--text)}a.card:hover{border-color:var(--bright);text-decoration:none}
+.card h3{margin:0 0 6px}.card p{margin:0;color:var(--muted);font-size:14px}
+.tag{display:inline-block;font:11px var(--mono);padding:2px 8px;border-radius:999px;border:1px solid var(--line2);color:var(--muted);margin:0 4px 4px 0}
+.risk-passive{color:var(--ok);border-color:#166534}.risk-active{color:var(--warn);border-color:#854d0e}.risk-intrusive{color:var(--bright);border-color:#9f1239}
+.install{display:grid;gap:10px;margin:14px 0}.install .row{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.install .client{font:12px var(--mono);color:var(--subtle);text-transform:uppercase;letter-spacing:.06em;display:flex;justify-content:space-between}
+.install pre{margin:6px 0 0;border:0;padding:0;background:none}
+button.copy{font:12px var(--mono);background:var(--card2);color:var(--muted);border:1px solid var(--line2);border-radius:6px;padding:2px 8px;cursor:pointer}
+input.search{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line2);border-radius:8px;color:var(--text);padding:9px 12px;font:15px var(--sans);margin-top:18px}
+.meta{color:var(--muted);font-size:14px}.notice{border-left:3px solid var(--primary);background:var(--card);padding:12px 16px;border-radius:0 10px 10px 0;margin:18px 0;color:#d4d4d8}
+article{border-top:1px solid var(--line);margin-top:26px;padding-top:6px}
+footer{margin-top:60px;padding-top:16px;border-top:1px solid var(--line);color:var(--subtle);font-size:13px}`;
+
+const COPY_JS = `document.addEventListener("click",e=>{const b=e.target.closest("button.copy");if(!b)return;navigator.clipboard.writeText(b.parentElement.nextElementSibling.innerText).then(()=>{b.textContent="copied";setTimeout(()=>b.textContent="copy",1200)})});
+const q=document.querySelector("input.search");if(q)q.addEventListener("input",()=>{const v=q.value.toLowerCase();document.querySelectorAll("[data-search]").forEach(el=>{el.style.display=el.dataset.search.includes(v)?"":"none"})});`;
+
+function page(c: RegistryConfig, o: { title: string; description: string; path: string; body: string; jsonld?: unknown }) {
+  const url = `${c.siteUrl}${o.path}`;
+  return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(o.title)}</title><meta name="description" content="${esc(o.description)}">
+<link rel="canonical" href="${esc(url)}"><meta property="og:title" content="${esc(o.title)}"><meta property="og:description" content="${esc(o.description)}"><meta property="og:url" content="${esc(url)}"><meta property="og:type" content="website">
+<link rel="stylesheet" href="/assets/site.css">${o.jsonld ? `\n<script type="application/ld+json">${JSON.stringify(o.jsonld).replace(/</g, "\\u003c")}</script>` : ""}
+</head><body><div class="wrap">
+<nav><a class="brand" href="/">◢◣ ${esc(c.displayName)}</a><a href="/#plugins">Plugins</a><a href="/#install">Install</a><a href="/trust/">Trust</a><a href="https://github.com/${esc(c.repo)}">GitHub</a></nav>
+${o.body}
+<footer>${esc(c.displayName)} · skills for <b>authorised</b> security testing only · <a href="/index.json">registry index</a> · <a href="/llms.txt">llms.txt</a> · <a href="https://github.com/${esc(c.repo)}">source</a></footer>
+</div><script>${COPY_JS}</script></body></html>
+`;
+}
+
+const installBlock = (c: RegistryConfig, p: Plugin, s?: Skill) => `<div class="install">${installCommands(c, p, s).map((r) =>
+  `<div class="row"><div class="client">${esc(r.client)}<button class="copy" type="button">copy</button></div><pre><code>${esc(r.cmd)}</code></pre></div>`).join("")}</div>`;
+const riskTag = (r: string) => `<span class="tag risk-${esc(r)}">${esc(r)}</span>`;
+const toolTags = (p: Plugin) => p.spec.tools.map((t) => `<span class="tag">${esc(t.bin)}${t.versions ? ` ${esc(t.versions)}` : ""}</span>`).join("") || `<span class="tag">any host</span>`;
+
+export function buildSite(outDir: string, root = ROOT) {
+  const c = loadConfig(root), ps = loadPlugins(root);
+  rmSync(outDir, { recursive: true, force: true });
+  const write = (rel: string, body: string) => { const p = join(outDir, rel); mkdirSync(join(p, ".."), { recursive: true }); writeFileSync(p, body); };
+  write("assets/site.css", CSS);
+  const urls: string[] = ["/", "/trust/"];
+  const skillCount = ps.reduce((n, p) => n + p.skills.length, 0);
+
+  // Home
+  const cats = [...new Set(ps.map((p) => p.spec.category))];
+  write("index.html", page(c, {
+    title: `${c.displayName}: offsec agent skills for Sandy, Claude Code and Codex`,
+    description: `${c.description} ${skillCount} skills in ${ps.length} plugins, installable in Sandy, with npx skills, in Claude Code and in Codex.`,
+    path: "/",
+    jsonld: { "@context": "https://schema.org", "@type": "WebSite", name: c.displayName, url: c.siteUrl, description: c.description },
+    body: `<h1>Skills for authorised pentesting, maintained in one place</h1>
+<p class="lede">${esc(c.description)} Every skill is a standard Agent Skills folder (SKILL.md), so it works in Sandy, Claude Code, Codex and any agent that <code>npx skills</code> supports.</p>
+<input class="search" type="search" placeholder="Search ${skillCount} skills, e.g. nmap, fingerprint, report" aria-label="Search skills">
+<h2 id="plugins">Plugins</h2>
+${cats.map((cat) => `<h3>${esc(cat[0]!.toUpperCase() + cat.slice(1))}</h3><div class="grid">${ps.filter((p) => p.spec.category === cat).map((p) =>
+  `<a class="card" href="/plugins/${esc(p.spec.name)}/" data-search="${esc([p.spec.name, p.spec.description, ...(p.spec.keywords ?? []), ...p.skills.map((s) => s.name + " " + s.frontmatter.description)].join(" ").toLowerCase())}"><h3>${esc(p.spec.displayName)} <span class="meta">v${esc(p.spec.version)}</span></h3><p>${esc(p.spec.description)}</p><p style="margin-top:8px">${riskTag(p.spec.risk)}${toolTags(p)}<span class="tag">${p.skills.length} skills</span></p></a>`).join("")}</div>`).join("")}
+<h2 id="install">Install anywhere</h2>
+<table><tr><th>Client</th><th>Everything</th></tr>
+<tr><td>Sandy</td><td>Automatic. Sandy installs the plugin for each tool it detects on your tools host, and verifies the signed index first.</td></tr>
+<tr><td>npx skills</td><td><code>npx skills add ${esc(c.repo)}</code></td></tr>
+<tr><td>Claude Code</td><td><code>/plugin marketplace add ${esc(c.repo)}</code> then <code>/plugin install &lt;plugin&gt;@${esc(c.marketplace)}</code></td></tr>
+<tr><td>Codex</td><td><code>codex plugin marketplace add ${esc(c.repo)}</code> then <code>codex plugin add &lt;plugin&gt;@${esc(c.marketplace)}</code></td></tr></table>
+<div class="notice">Use these skills only on systems you are authorised to test. Every skill opens with the same authorised-use rules, and none of them ships exploit payloads. <a href="/trust/">How we review and sign skills</a>.</div>`,
+  }));
+
+  // Plugin and skill pages
+  for (const p of ps) {
+    const path = `/plugins/${p.spec.name}/`;
+    urls.push(path);
+    const src = `https://github.com/${c.repo}/tree/${encodeURIComponent(tagFor(p.spec))}/plugins/${p.spec.name}`;
+    write(`plugins/${p.spec.name}/index.html`, page(c, {
+      title: `${p.spec.displayName} skills · ${c.displayName}`, description: p.spec.description, path,
+      jsonld: { "@context": "https://schema.org", "@type": "SoftwareSourceCode", name: `${p.spec.displayName} skills`, description: p.spec.description, version: p.spec.version, license: p.spec.license, codeRepository: `https://github.com/${c.repo}`, url: `${c.siteUrl}${path}`, programmingLanguage: "Markdown" },
+      body: `<h1>${esc(p.spec.displayName)}</h1><p class="lede">${esc(p.spec.description)}</p>
+<p>${riskTag(p.spec.risk)}${toolTags(p)}<span class="tag">v${esc(p.spec.version)}</span><span class="tag">${esc(p.spec.license)}</span></p>
+<p class="meta">${esc(RISK_NOTE[p.spec.risk] ?? "")} <a href="${esc(src)}">Source at ${esc(tagFor(p.spec))}</a></p>
+<h2>Install</h2>${installBlock(c, p)}
+<h2>Skills</h2><div class="grid">${p.skills.map((s) => `<a class="card" href="/skills/${esc(s.name)}/"><h3>${esc(s.name)}</h3><p>${esc(String(s.frontmatter.description ?? ""))}</p><p style="margin-top:8px">${riskTag(meta(s, "sandy.risk") ?? p.spec.risk)}</p></a>`).join("")}</div>`,
+    }));
+    for (const s of p.skills) {
+      const sp = `/skills/${s.name}/`;
+      urls.push(sp);
+      const risk = meta(s, "sandy.risk") ?? p.spec.risk;
+      const desc = String(s.frontmatter.description ?? "");
+      write(`skills/${s.name}/index.html`, page(c, {
+        title: `${s.name} · ${p.spec.displayName} skill · ${c.displayName}`, description: desc, path: sp,
+        jsonld: { "@context": "https://schema.org", "@type": "SoftwareSourceCode", name: s.name, description: desc, version: p.spec.version, license: String(s.frontmatter.license ?? p.spec.license), isPartOf: `${c.siteUrl}/plugins/${p.spec.name}/`, codeRepository: `https://github.com/${c.repo}`, url: `${c.siteUrl}${sp}`, programmingLanguage: "Markdown" },
+        body: `<p class="meta"><a href="/plugins/${esc(p.spec.name)}/">${esc(p.spec.displayName)}</a> › ${esc(s.name)}</p>
+<h1>${esc(s.name)}</h1><p class="lede">${esc(desc)}</p>
+<p>${riskTag(risk)}${skillTools(s).map((t) => `<span class="tag">${esc(t)}</span>`).join("")}<span class="tag">v${esc(p.spec.version)}</span></p>
+<p class="meta">${esc(RISK_NOTE[risk] ?? "")}${s.frontmatter.compatibility ? ` ${esc(String(s.frontmatter.compatibility))}` : ""}</p>
+<h2>Install</h2>${installBlock(c, p, s)}
+<article>${md.parse(s.body) as string}</article>
+<p class="meta"><a href="https://github.com/${esc(c.repo)}/blob/${encodeURIComponent(tagFor(p.spec))}/plugins/${esc(p.spec.name)}/skills/${esc(s.name)}/SKILL.md">View SKILL.md source</a></p>`,
+      }));
+    }
+  }
+
+  write("trust/index.html", page(c, {
+    title: `Trust and review · ${c.displayName}`, description: "How Sandy Skills are reviewed, versioned and signed, and what each risk label means.", path: "/trust/",
+    body: `<h1>Trust and review</h1><p class="lede">Offensive-security guidance needs more care than most skills. This is what every skill here goes through.</p>
+<h2>Risk labels</h2><table>${Object.entries(RISK_NOTE).map(([k, v]) => `<tr><td>${riskTag(k)}</td><td>${esc(v)}</td></tr>`).join("")}</table>
+<h2>Content rules</h2><ul><li>Every skill starts with the same authorised-use section: scope check first, saved evidence before new traffic.</li><li>Markdown only. No scripts, binaries or exploit payloads.</li><li>Examples use documentation IP ranges and example.com, never real systems.</li><li>CI checks all of this on every change, and a maintainer reviews every plugin change. Active and intrusive skills need two reviewers.</li></ul>
+<h2>Versions and signing</h2><ul><li>Each plugin has its own semantic version and a git tag such as <code>nmap@1.2.0</code>.</li><li>The registry index at <a href="/index.json">/index.json</a> lists every file with its SHA-256 and is signed with Ed25519 in CI. Sandy verifies the signature against a pinned key and each file's hash before installing.</li><li>Claude Code, Codex and npx skills install from the same git tags and pin the commit in their own lockfiles.</li></ul>
+<h2>Report a problem</h2><p>See <a href="https://github.com/${esc(c.repo)}/blob/main/SECURITY.md">SECURITY.md</a> for disclosure and takedown requests.</p>`,
+  }));
+
+  write("404.html", page(c, { title: `Not found · ${c.displayName}`, description: "Page not found.", path: "/404.html", body: `<h1>Not found</h1><p class="lede">That page isn't here. <a href="/">Browse all skills</a>.</p>` }));
+  write("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${c.siteUrl}/sitemap.xml\n`);
+  write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${esc(c.siteUrl + u)}</loc></url>`).join("\n")}\n</urlset>\n`);
+  write("llms.txt", `# ${c.displayName}\n\n> ${c.description} Skills use the open Agent Skills format (SKILL.md) and are for authorised security testing only.\n\nInstall: \`npx skills add ${c.repo}\`, Claude Code \`/plugin marketplace add ${c.repo}\`, Codex \`codex plugin marketplace add ${c.repo}\`.\n\n${ps.map((p) => `## ${p.spec.displayName} (${p.spec.risk})\n\n${p.spec.description}\n\n${p.skills.map((s) => `- [${s.name}](${c.siteUrl}/skills/${s.name}/): ${String(s.frontmatter.description ?? "")}`).join("\n")}`).join("\n\n")}\n`);
+  const host = new URL(c.siteUrl).host;
+  if (!host.endsWith("github.io")) write("CNAME", host + "\n");
+  for (const f of ["index.json", "index.json.sig"]) if (existsSync(join(root, "dist", f))) copyFileSync(join(root, "dist", f), join(outDir, f));
+  return { pages: urls.length, outDir };
+}
+
+if (import.meta.main) {
+  const out = join(ROOT, process.argv[2] ?? "dist/site");
+  const r = buildSite(out);
+  console.log(`site: ${r.pages} pages → ${r.outDir}`);
+}

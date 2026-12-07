@@ -1,0 +1,28 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "nmap",
+  "version": "0.1.0",
+  "description": "Plan scoped Nmap runs, choose NSE scripts by risk category, and triage saved Nmap XML into cited leads.",
+  "author": {
+    "name": "Sandy maintainers",
+    "url": "https://github.com/OWNER/sandy-skills"
+  },
+  "homepage": "https://skills.sandy.ai/plugins/nmap/",
+  "repository": "https://github.com/OWNER/sandy-skills",
+  "license": "Apache-2.0",
+  "keywords": [
+    "nmap",
+    "port-scan",
+    "nse",
+    "recon"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Nmap",
+        "shortDescription": "Plan scoped Nmap runs, choose NSE scripts by risk category, and triage saved Nmap XML into cited leads.",
+        "category": "discovery"
+      }
+    }
+  }
+}

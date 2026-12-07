@@ -1,0 +1,13 @@
+name: whatweb
+displayName: WhatWeb
+version: 0.1.0
+description: Plan WhatWeb fingerprinting at the right aggression level and turn saved WhatWeb output into technology and version leads.
+category: web
+keywords: [whatweb, fingerprinting, web, recon]
+tools:
+  - id: whatweb
+    bin: whatweb
+    versions: ">=0.5.0"
+risk: active
+sandy: ">=0.2.0"
+license: Apache-2.0

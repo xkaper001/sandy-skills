@@ -1,0 +1,28 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "core",
+  "version": "0.1.0",
+  "description": "Tool-agnostic skills for authorised engagements. Scope checks before any target-facing step, cited review of saved evidence, and finding write-ups.",
+  "author": {
+    "name": "Sandy maintainers",
+    "url": "https://github.com/OWNER/sandy-skills"
+  },
+  "homepage": "https://skills.sandy.ai/plugins/core/",
+  "repository": "https://github.com/OWNER/sandy-skills",
+  "license": "Apache-2.0",
+  "keywords": [
+    "pentest",
+    "scope",
+    "evidence",
+    "reporting"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Sandy Core",
+        "shortDescription": "Tool-agnostic skills for authorised engagements. Scope checks before any target-facing step, cited review of saved evidence, and finding write-ups.",
+        "category": "workflow"
+      }
+    }
+  }
+}
