@@ -3,6 +3,7 @@
 //   bun tools/build.ts                 write generated manifests
 //   bun tools/build.ts --check         fail if committed manifests are out of date (CI)
 //   bun tools/build.ts --index <file>  also write the unsigned Sandy registry index
+//   add --local to serve files from this checkout (file:// URLs) for testing Sandy before a release
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join, dirname, relative } from "node:path";
 import { ROOT, loadConfig, loadPlugins, pluginFiles, meta, skillTools, tagFor, type Plugin, type RegistryConfig } from "./lib.ts";
@@ -63,7 +64,7 @@ export function codexMarketplace(c: RegistryConfig, ps: Plugin[]) {
 }
 
 /** The Sandy registry index. Signed separately by tools/sign.ts; Sandy verifies before using it. */
-export function registryIndex(c: RegistryConfig, ps: Plugin[], generated = new Date().toISOString()) {
+export function registryIndex(c: RegistryConfig, ps: Plugin[], generated = new Date().toISOString(), local = false) {
   return {
     schema: 1, generated, marketplace: c.marketplace, repo: c.repo, site: c.siteUrl,
     plugins: ps.map((p) => {
@@ -71,7 +72,7 @@ export function registryIndex(c: RegistryConfig, ps: Plugin[], generated = new D
       return {
         name: p.spec.name, displayName: p.spec.displayName, version: p.spec.version, description: p.spec.description,
         category: p.spec.category, risk: p.spec.risk, tools: p.spec.tools, minSandy: p.spec.sandy, license: p.spec.license,
-        ref, baseUrl: `${c.rawBase}/${encodeURIComponent(ref)}/plugins/${p.spec.name}`,
+        ref, baseUrl: local ? `file://${p.dir}` : `${c.rawBase}/${encodeURIComponent(ref)}/plugins/${p.spec.name}`,
         skills: p.skills.map((s) => ({ name: s.name, description: String(s.frontmatter.description ?? ""), risk: meta(s, "sandy.risk") ?? p.spec.risk, tools: skillTools(s) })),
         files: pluginFiles(p),
       };
@@ -116,7 +117,7 @@ if (import.meta.main) {
   if (i >= 0) {
     const dest = args[i + 1] ?? "dist/index.json";
     mkdirSync(dirname(join(ROOT, dest)), { recursive: true });
-    writeFileSync(join(ROOT, dest), json(registryIndex(loadConfig(), loadPlugins())));
+    writeFileSync(join(ROOT, dest), json(registryIndex(loadConfig(), loadPlugins(), undefined, args.includes("--local"))));
     console.log(`wrote ${dest}`);
   }
   if (check) console.log(`Generated files are up to date. ${GENERATED}`);
