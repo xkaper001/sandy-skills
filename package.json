@@ -9,10 +9,12 @@
     "lint": "bun tools/lint.ts",
     "index": "bun tools/build.ts --index dist/index.json",
     "site": "bun tools/site.ts",
+    "deploy": "bun tools/site.ts && wrangler deploy --config wrangler.jsonc",
     "test": "bun test"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",
-    "marked": "^17.0.0"
+    "marked": "^17.0.0",
+    "wrangler": "4"
   }
 }

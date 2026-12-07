@@ -44,5 +44,7 @@ jobs:
           npx -y @openai/codex@latest plugin marketplace add "$PWD"
           npx -y @openai/codex@latest plugin list | tee codex.txt
           for p in plugins/*/; do grep -q "$(basename "$p")@" codex.txt; done
-      - name: Website builds
-        run: bun tools/site.ts
+      - name: Website builds and the Cloudflare config is valid
+        run: |
+          bun tools/site.ts
+          bunx wrangler deploy --dry-run --config wrangler.jsonc

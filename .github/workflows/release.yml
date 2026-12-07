@@ -1,14 +1,15 @@
 name: release
 # On main: tag each plugin version that has no tag yet, build and sign the registry index,
-# attest it, and publish the website (which serves index.json) to GitHub Pages.
+# attest it, and deploy the website (which serves index.json) to Cloudflare as a Worker with
+# static assets. wrangler.jsonc is generated from sandy.registry.yaml (domain = siteUrl).
+# Secrets in the "release" environment: SANDY_INDEX_SIGNING_KEY, CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID.
 on:
   push:
     branches: [main]
   workflow_dispatch:
 permissions:
   contents: write      # push plugin tags
-  pages: write
-  id-token: write      # Pages deploy + artifact attestations
+  id-token: write      # artifact attestations
   attestations: write
 concurrency:
   group: release
@@ -50,8 +51,16 @@ jobs:
           subject-path: dist/index.json
       - name: Build website
         run: bun tools/site.ts dist/site
-      - uses: actions/upload-pages-artifact@v3
+      - name: Deploy to Cloudflare
+        uses: cloudflare/wrangler-action@v4
         with:
-          path: dist/site
-      - id: deploy
-        uses: actions/deploy-pages@v4
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          packageManager: bun
+          command: deploy --config wrangler.jsonc
+      - name: Check the live index
+        continue-on-error: true   # the custom domain may not be live yet
+        run: |
+          site=$(bun -e "console.log(Bun.YAML.parse(await Bun.file('sandy.registry.yaml').text()).siteUrl)")
+          curl -fsS "$site/index.json" -o live.json && curl -fsS "$site/index.json.sig" -o live.json.sig
+          cmp live.json dist/index.json || echo "::warning::live index differs from this build (edge cache up to 5 minutes)"

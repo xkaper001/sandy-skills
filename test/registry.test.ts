@@ -60,6 +60,15 @@ test("index lists every skill file with a matching hash, and the signature round
   expect(verifyIndex(bytes, sig, [other])).toBe(false);
 });
 
+test("wrangler config: assets-only Worker on the custom domain from siteUrl", () => {
+  const d = copyRepo();
+  writeFileSync(join(d, "sandy.registry.yaml"), readFileSync(join(d, "sandy.registry.yaml"), "utf8").replace(/siteUrl: .*/, "siteUrl: https://skills.example.com"));
+  const w = JSON.parse(outputs(d)["wrangler.jsonc"]!.replace(/^\/\/.*\n/, ""));
+  expect(w.main).toBeUndefined();
+  expect(w.assets).toEqual({ directory: "./dist/site", not_found_handling: "404-page", html_handling: "auto-trailing-slash" });
+  expect(w.routes).toEqual([{ pattern: "skills.example.com", custom_domain: true }]);
+});
+
 test("website: a page per plugin and skill, install commands, escaped HTML, configurable domain", () => {
   const d = copyRepo();
   writeFileSync(join(d, "sandy.registry.yaml"), readFileSync(join(d, "sandy.registry.yaml"), "utf8").replace(/siteUrl: .*/, "siteUrl: https://skills.example.com"));
@@ -77,7 +86,10 @@ test("website: a page per plugin and skill, install commands, escaped HTML, conf
   expect(nmap).toContain("npx skills add OWNER/sandy-skills --skill nmap-xml-triage");
   expect(nmap).toContain("/plugin install nmap@sandy");
   expect(nmap).toContain("codex plugin add nmap@sandy");
-  expect(readFileSync(join(out, "CNAME"), "utf8").trim()).toBe("skills.example.com");
+  const headers = readFileSync(join(out, "_headers"), "utf8");
+  expect(headers).toMatch(/\/index\.json\n  Access-Control-Allow-Origin: \*\n  Cache-Control: public, max-age=300/);
+  expect(headers).toContain("/index.json.sig\n  Access-Control-Allow-Origin: *");
+  expect(headers.split("\n").every((l) => l.length <= 2000)).toBe(true);
   expect(readFileSync(join(out, "sitemap.xml"), "utf8")).toContain("https://skills.example.com/skills/whatweb-fingerprinting/");
   expect(existsSync(join(out, "llms.txt"))).toBe(true);
 });
