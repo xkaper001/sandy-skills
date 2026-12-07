@@ -1,0 +1,14 @@
+name: ffuf
+displayName: ffuf
+version: 0.1.0
+description: "Plan scoped ffuf content and parameter fuzzing with the right wordlist and filters, and triage saved results into real discoveries."
+kind: tool
+category: web
+keywords: [ffuf, fuzzing, content-discovery, dast]
+tools:
+  - id: ffuf
+    bin: ffuf
+    versions: ">=2.0"
+risk: active
+sandy: ">=0.2.0"
+license: Apache-2.0

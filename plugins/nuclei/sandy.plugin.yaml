@@ -1,0 +1,14 @@
+name: nuclei
+displayName: Nuclei
+version: 0.1.0
+description: "Select Nuclei templates by scope and risk, and triage saved Nuclei findings into verified, cited leads."
+kind: tool
+category: web
+keywords: [nuclei, templates, dast, cve]
+tools:
+  - id: nuclei
+    bin: nuclei
+    versions: ">=3.0"
+risk: active
+sandy: ">=0.2.0"
+license: Apache-2.0

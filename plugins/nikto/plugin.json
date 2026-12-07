@@ -1,0 +1,28 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "nikto",
+  "version": "0.1.0",
+  "description": "Plan scoped Nikto web server scans and triage saved Nikto output into cited, de-duplicated findings.",
+  "author": {
+    "name": "Sandy maintainers",
+    "url": "https://github.com/xkaper001/sandy-skills"
+  },
+  "homepage": "https://sandy-skills.xkaper.workers.dev/plugins/nikto/",
+  "repository": "https://github.com/xkaper001/sandy-skills",
+  "license": "Apache-2.0",
+  "keywords": [
+    "nikto",
+    "web-server",
+    "scan",
+    "misconfiguration"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Nikto",
+        "shortDescription": "Plan scoped Nikto web server scans and triage saved Nikto output into cited, de-duplicated findings.",
+        "category": "web"
+      }
+    }
+  }
+}

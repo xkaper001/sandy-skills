@@ -24,6 +24,8 @@ export interface PluginSpec {
   name: string; displayName: string; version: string; description: string; category: string;
   kind: Kind; autoInstall?: boolean;
   keywords?: string[]; tools: ToolReq[]; risk: Risk; sandy: string; license: string;
+  /** MCP server presets in Sandy this plugin pairs with (e.g. burp). Configuring one installs the plugin. */
+  mcp?: string[];
 }
 export interface Frontmatter {
   name?: string; description?: string; license?: string; compatibility?: string;

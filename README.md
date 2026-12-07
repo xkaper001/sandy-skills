@@ -12,8 +12,17 @@ There are two kinds of plugin:
 | `core` | standalone, for everyone | passive | — | scope-check, evidence-review, finding-writeup |
 | `reporting` | standalone | passive | — | executive-summary, remediation-plan |
 | `web-methodology` | standalone | active | — | web-test-plan |
+| `privilege-escalation` | standalone | active | — | linux-privesc-enum, privesc-findings-triage |
 | `nmap` | tool | active | nmap ≥ 7.80 | nmap-scan-planning, nmap-xml-triage, nmap-nse-selection |
 | `whatweb` | tool | active | whatweb ≥ 0.5 | whatweb-fingerprinting, whatweb-results-triage |
+| `nikto` | tool | active | nikto ≥ 2.1 | nikto-scan-planning, nikto-results-triage |
+| `nuclei` | tool | active | nuclei ≥ 3.0 | nuclei-template-selection, nuclei-results-triage |
+| `ffuf` | tool | active | ffuf ≥ 2.0 | ffuf-fuzzing-plan, ffuf-results-triage |
+| `sqlmap` | tool | intrusive (installs off) | sqlmap ≥ 1.6 | sqlmap-injection-testing, sqlmap-results-triage |
+| `tshark` | tool | passive | tshark ≥ 3.6 | tshark-capture-plan, tshark-traffic-triage |
+| `burp` | tool, pairs with Sandy's `burp` MCP server | active | burpsuite | burp-mcp-setup, burp-history-triage, burp-request-testing |
+
+Several offsec plugins were written from scratch with SecOpsAgentKit as inspiration; see [NOTICE](NOTICE).
 
 ## Install
 
@@ -58,6 +67,8 @@ wrangler.jsonc                      Cloudflare Worker config             (genera
 3. Start the body with the standard `## Authorised use` section (copy it from any skill; `tools/lint.ts` holds the canonical text).
 4. Bump `version` in the plugin's `sandy.plugin.yaml` (patch for wording, minor for new skills, major for renames/removals).
 5. Run `bun run build && bun run lint && bun test`, and commit the generated files.
+
+Tool reached over MCP? Add `mcp: [<preset>]` to a tool plugin, where `<preset>` is a Sandy MCP preset id (today: `burp`). Sandy then installs the plugin when the operator adds that server in `/mcp`, as well as when the tool's binary is detected. Skills should name the MCP tools they use and say which ones send traffic.
 
 New tool? Copy `plugins/whatweb/` (`kind: tool`), change `sandy.plugin.yaml`, and make sure the tool `id` matches Sandy's catalog id so Sandy can map it to the host inventory. New workflow or methodology? Copy `plugins/reporting/` (`kind: standalone`, `tools: []`).
 

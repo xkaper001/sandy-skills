@@ -1,0 +1,14 @@
+name: burp
+displayName: Burp Suite
+version: 0.1.0
+description: Work with Burp Suite through PortSwigger's MCP Server extension. Triage proxy history and scanner issues into cited leads, and verify one suspicion at a time with single scoped requests or Repeater tabs.
+kind: tool
+category: web
+keywords: [burp, burp-suite, proxy, mcp, web, repeater]
+tools:
+  - id: burpsuite
+    bin: burpsuite
+mcp: [burp]
+risk: active
+sandy: ">=0.3.0"
+license: Apache-2.0

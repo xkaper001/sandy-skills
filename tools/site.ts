@@ -20,7 +20,7 @@ const RISK_NOTE: Record<string, string> = {
 };
 
 export const installCommands = (c: RegistryConfig, p: Plugin, skill?: Skill) => [
-  { client: "Sandy", cmd: p.spec.kind === "tool" ? `# installs automatically when ${p.spec.tools.map((t) => t.bin).join(", ")} is detected on your tools host\n/skills` : p.spec.autoInstall ? "# installed automatically for everyone\n/skills" : `# standalone: open /skills, select ${p.spec.name}, press i\n/skills` },
+  { client: "Sandy", cmd: p.spec.kind === "tool" ? `# installs automatically when ${p.spec.tools.map((t) => t.bin).join(", ")} is detected on your tools host${p.spec.mcp?.length ? `, or when you add the ${p.spec.mcp.join(", ")} MCP server in /mcp` : ""}\n/skills` : p.spec.autoInstall ? "# installed automatically for everyone\n/skills" : `# standalone: open /skills, select ${p.spec.name}, press i\n/skills` },
   { client: "npx skills", cmd: skill ? `npx skills add ${c.repo} --skill ${skill.name}` : `npx skills add ${c.repo} ${p.skills.map((s) => `--skill ${s.name}`).join(" ")}` },
   { client: "Claude Code", cmd: `/plugin marketplace add ${c.repo}\n/plugin install ${p.spec.name}@${c.marketplace}` },
   { client: "Codex", cmd: `codex plugin marketplace add ${c.repo}\ncodex plugin add ${p.spec.name}@${c.marketplace}` },
@@ -79,7 +79,8 @@ const installBlock = (c: RegistryConfig, p: Plugin, s?: Skill) => `<div class="i
 const riskTag = (r: string) => `<span class="tag risk-${esc(r)}">${esc(r)}</span>`;
 const KIND_LABEL = { tool: "Tool skills", standalone: "Standalone" } as const;
 const kindTag = (p: Plugin) => `<span class="tag kind-${p.spec.kind}">${p.spec.kind === "tool" ? "tool" : "standalone"}</span>`;
-const toolTags = (p: Plugin) => p.spec.tools.map((t) => `<span class="tag">${esc(t.bin)}${t.versions ? ` ${esc(t.versions)}` : ""}</span>`).join("");
+const toolTags = (p: Plugin) => p.spec.tools.map((t) => `<span class="tag">${esc(t.bin)}${t.versions ? ` ${esc(t.versions)}` : ""}</span>`).join("") +
+  (p.spec.mcp ?? []).map((m) => `<span class="tag" title="Pairs with this MCP server in Sandy's /mcp">MCP: ${esc(m)}</span>`).join("");
 
 /**
  * Cloudflare static-asset headers. index.json and its signature are fetched by Sandy and by other

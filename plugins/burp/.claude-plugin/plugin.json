@@ -1,0 +1,20 @@
+{
+  "name": "burp",
+  "version": "0.1.0",
+  "description": "Work with Burp Suite through PortSwigger's MCP Server extension. Triage proxy history and scanner issues into cited leads, and verify one suspicion at a time with single scoped requests or Repeater tabs.",
+  "author": {
+    "name": "Sandy maintainers",
+    "url": "https://github.com/xkaper001/sandy-skills"
+  },
+  "homepage": "https://sandy-skills.xkaper.workers.dev/plugins/burp/",
+  "repository": "https://github.com/xkaper001/sandy-skills",
+  "license": "Apache-2.0",
+  "keywords": [
+    "burp",
+    "burp-suite",
+    "proxy",
+    "mcp",
+    "web",
+    "repeater"
+  ]
+}

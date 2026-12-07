@@ -1,0 +1,14 @@
+name: nikto
+displayName: Nikto
+version: 0.1.0
+description: "Plan scoped Nikto web server scans and triage saved Nikto output into cited, de-duplicated findings."
+kind: tool
+category: web
+keywords: [nikto, web-server, scan, misconfiguration]
+tools:
+  - id: nikto
+    bin: nikto
+    versions: ">=2.1"
+risk: active
+sandy: ">=0.2.0"
+license: Apache-2.0

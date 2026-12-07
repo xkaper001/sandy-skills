@@ -1,0 +1,554 @@
+{
+  "schema": 1,
+  "generated": "2026-12-07T19:02:53.859Z",
+  "marketplace": "sandy",
+  "repo": "xkaper001/sandy-skills",
+  "site": "https://sandy-skills.xkaper.workers.dev",
+  "plugins": [
+    {
+      "name": "core",
+      "displayName": "Sandy Core",
+      "version": "0.1.0",
+      "description": "Tool-agnostic skills for authorised engagements. Scope checks before any target-facing step, cited review of saved evidence, and finding write-ups.",
+      "category": "workflow",
+      "kind": "standalone",
+      "autoInstall": true,
+      "risk": "passive",
+      "tools": [],
+      "minSandy": ">=0.2.0",
+      "license": "Apache-2.0",
+      "ref": "core@0.1.0",
+      "baseUrl": "https://raw.githubusercontent.com/xkaper001/sandy-skills/core%400.1.0/plugins/core",
+      "skills": [
+        {
+          "name": "evidence-review",
+          "description": "Review saved tool output (scans, HTTP captures, fingerprints, logs) without sending new traffic, and report what stands out with a citation for every claim. Use when the operator asks what the evidence shows, what changed between runs, or what to look at next.",
+          "risk": "passive",
+          "tools": []
+        },
+        {
+          "name": "finding-writeup",
+          "description": "Turn reviewed evidence into a clear finding draft with title, severity, affected assets, evidence citations, impact, uncertainty and remediation. Use when the operator wants to record or report an issue, or asks how to write up something they confirmed.",
+          "risk": "passive",
+          "tools": []
+        },
+        {
+          "name": "scope-check",
+          "description": "Check a proposed target, command or test step against the engagement's approved scope and exclusions before anything is sent. Use before any target-facing suggestion, when the operator asks \"is this in scope?\", or when evidence mentions a new domain, subdomain or IP.",
+          "risk": "passive",
+          "tools": []
+        }
+      ],
+      "files": [
+        {
+          "path": "skills/evidence-review/SKILL.md",
+          "sha256": "336eaa5ba4d20fc2049524b53e2acb24021b57b46d5a9cb79aee44f426d9f2d7",
+          "size": 2549
+        },
+        {
+          "path": "skills/finding-writeup/SKILL.md",
+          "sha256": "82c758f07add37234b7e227c230e2ce6c8c41393666e858050119f3099056db5",
+          "size": 2248
+        },
+        {
+          "path": "skills/scope-check/SKILL.md",
+          "sha256": "0195626d057f113537fad247665b3bdb37fbcb18f10d496cae76ced57a27aefa",
+          "size": 2568
+        }
+      ]
+    },
+    {
+      "name": "ffuf",
+      "displayName": "ffuf",
+      "version": "0.1.0",
+      "description": "Plan scoped ffuf content and parameter fuzzing with the right wordlist and filters, and triage saved results into real discoveries.",
+      "category": "web",
+      "kind": "tool",
+      "autoInstall": false,
+      "risk": "active",
+      "tools": [
+        {
+          "id": "ffuf",
+          "bin": "ffuf",
+          "versions": ">=2.0"
+        }
+      ],
+      "minSandy": ">=0.2.0",
+      "license": "Apache-2.0",
+      "ref": "ffuf@0.1.0",
+      "baseUrl": "https://raw.githubusercontent.com/xkaper001/sandy-skills/ffuf%400.1.0/plugins/ffuf",
+      "skills": [
+        {
+          "name": "ffuf-fuzzing-plan",
+          "description": "Turn a scoped web target into a tuned ffuf command: choose the fuzzing mode, wordlist, matchers and filters, and set rate limits. Use before running ffuf.",
+          "risk": "active",
+          "tools": [
+            "ffuf"
+          ]
+        },
+        {
+          "name": "ffuf-results-triage",
+          "description": "Read saved ffuf JSON output, strip the baseline noise, and turn real hits into ranked discoveries with citations. Use when the operator has ffuf results.",
+          "risk": "passive",
+          "tools": [
+            "ffuf"
+          ]
+        }
+      ],
+      "files": [
+        {
+          "path": "skills/ffuf-fuzzing-plan/SKILL.md",
+          "sha256": "c9a8b0532804109235cec0928760f006c20e0a5465e6ebcb3e7ce05084ae48f9",
+          "size": 2237
+        },
+        {
+          "path": "skills/ffuf-results-triage/SKILL.md",
+          "sha256": "2c0f9f5439162627e23cf856ba01063d0b6905ea4fdd71a67d06f29af0e0e3a2",
+          "size": 2055
+        }
+      ]
+    },
+    {
+      "name": "nikto",
+      "displayName": "Nikto",
+      "version": "0.1.0",
+      "description": "Plan scoped Nikto web server scans and triage saved Nikto output into cited, de-duplicated findings.",
+      "category": "web",
+      "kind": "tool",
+      "autoInstall": false,
+      "risk": "active",
+      "tools": [
+        {
+          "id": "nikto",
+          "bin": "nikto",
+          "versions": ">=2.1"
+        }
+      ],
+      "minSandy": ">=0.2.0",
+      "license": "Apache-2.0",
+      "ref": "nikto@0.1.0",
+      "baseUrl": "https://raw.githubusercontent.com/xkaper001/sandy-skills/nikto%400.1.0/plugins/nikto",
+      "skills": [
+        {
+          "name": "nikto-results-triage",
+          "description": "Read saved Nikto JSON or XML output and turn it into ranked, de-duplicated findings with severity, evidence and next steps. Use when the operator has Nikto results.",
+          "risk": "passive",
+          "tools": [
+            "nikto"
+          ]
+        },
+        {
+          "name": "nikto-scan-planning",
+          "description": "Turn a scoped web target into a tuned Nikto command: pick the right tuning options, format saved output, and set rate and TLS flags. Use before running Nikto against an authorised host.",
+          "risk": "active",
+          "tools": [
+            "nikto"
+          ]
+        }
+      ],
+      "files": [
+        {
+          "path": "skills/nikto-results-triage/SKILL.md",
+          "sha256": "36e4ba6f2aaad0d3b486b99aa5b07882b459ac3e5aeec8543327901989ce8178",
+          "size": 2322
+        },
+        {
+          "path": "skills/nikto-scan-planning/SKILL.md",
+          "sha256": "be55cdeab9536308a0e05e41e61e383e66131b0f1b7ebf16ca5cd48864db6411",
+          "size": 2489
+        }
+      ]
+    },
+    {
+      "name": "nmap",
+      "displayName": "Nmap",
+      "version": "0.1.0",
+      "description": "Plan scoped Nmap runs, choose NSE scripts by risk category, and triage saved Nmap XML into cited leads.",
+      "category": "discovery",
+      "kind": "tool",
+      "autoInstall": false,
+      "risk": "active",
+      "tools": [
+        {
+          "id": "nmap",
+          "bin": "nmap",
+          "versions": ">=7.80"
+        }
+      ],
+      "minSandy": ">=0.2.0",
+      "license": "Apache-2.0",
+      "ref": "nmap@0.1.0",
+      "baseUrl": "https://raw.githubusercontent.com/xkaper001/sandy-skills/nmap%400.1.0/plugins/nmap",
+      "skills": [
+        {
+          "name": "nmap-nse-selection",
+          "description": "Choose Nmap Scripting Engine (NSE) scripts by risk category for a specific open service, and explain what each script sends before it is run. Use when the operator wants more detail on a service found by Nmap, or asks which NSE scripts are safe to run.",
+          "risk": "active",
+          "tools": [
+            "nmap"
+          ]
+        },
+        {
+          "name": "nmap-scan-planning",
+          "description": "Plan a scoped Nmap run (host discovery, port selection, service detection, timing) and produce the exact command with XML output for later import. Use when the operator asks how to scan an approved target, which Nmap options to use, or how to re-scan to confirm a change.",
+          "risk": "active",
+          "tools": [
+            "nmap"
+          ]
+        },
+        {
+          "name": "nmap-xml-triage",
+          "description": "Triage saved Nmap XML into a ranked list of interesting services, version leads and follow-up checks, citing the run and host for each item. Use when the operator has an nmap -oX file or asks what stands out in a port scan.",
+          "risk": "passive",
+          "tools": [
+            "nmap"
+          ]
+        }
+      ],
+      "files": [
+        {
+          "path": "skills/nmap-nse-selection/SKILL.md",
+          "sha256": "f338d8af316dc92f41b85b0173d27305db1024b23a7170cab75e4d97180b72b9",
+          "size": 2250
+        },
+        {
+          "path": "skills/nmap-nse-selection/references/nse-categories.md",
+          "sha256": "13eaee256a5a7bb91ac1d645390c1e8cc80a9fe3907c86c1911dd0c86c1ff3a1",
+          "size": 1631
+        },
+        {
+          "path": "skills/nmap-scan-planning/SKILL.md",
+          "sha256": "ce6f4a59ffe1934559cb80bf9f4934871bc2163e7b7d4e24d56f1cd35fd8a545",
+          "size": 2916
+        },
+        {
+          "path": "skills/nmap-xml-triage/SKILL.md",
+          "sha256": "cf7746d677c80274cf085340e6811583425a49f1b2f31b4f2c7684429446ed2c",
+          "size": 2323
+        }
+      ]
+    },
+    {
+      "name": "nuclei",
+      "displayName": "Nuclei",
+      "version": "0.1.0",
+      "description": "Select Nuclei templates by scope and risk, and triage saved Nuclei findings into verified, cited leads.",
+      "category": "web",
+      "kind": "tool",
+      "autoInstall": false,
+      "risk": "active",
+      "tools": [
+        {
+          "id": "nuclei",
+          "bin": "nuclei",
+          "versions": ">=3.0"
+        }
+      ],
+      "minSandy": ">=0.2.0",
+      "license": "Apache-2.0",
+      "ref": "nuclei@0.1.0",
+      "baseUrl": "https://raw.githubusercontent.com/xkaper001/sandy-skills/nuclei%400.1.0/plugins/nuclei",
+      "skills": [
+        {
+          "name": "nuclei-results-triage",
+          "description": "Read saved Nuclei JSONL output, de-duplicate by template and host, and rank matches into verified leads with severity and citations. Use when the operator has Nuclei results.",
+          "risk": "passive",
+          "tools": [
+            "nuclei"
+          ]
+        },
+        {
+          "name": "nuclei-template-selection",
+          "description": "Choose which Nuclei templates and tags to run against a scoped target by risk and relevance, and build a command that saves cited output. Use before running Nuclei.",
+          "risk": "active",
+          "tools": [
+            "nuclei"
+          ]
+        }
+      ],
+      "files": [
+        {
+          "path": "skills/nuclei-results-triage/SKILL.md",
+          "sha256": "e03221f980af7b5a00e20f046c398526d758b113e19ddd92b04feddb1932d2e2",
+          "size": 2108
+        },
+        {
+          "path": "skills/nuclei-template-selection/SKILL.md",
+          "sha256": "a9a444f89910e3467fcdb307c4d1f8a83814d6da0678d37a9b8c284f02488ca0",
+          "size": 2211
+        }
+      ]
+    },
+    {
+      "name": "privilege-escalation",
+      "displayName": "Privilege Escalation",
+      "version": "0.1.0",
+      "description": "A scoped Linux privilege-escalation methodology: plan host enumeration and triage the results into ranked, evidence-backed escalation leads.",
+      "category": "methodology",
+      "kind": "standalone",
+      "autoInstall": false,
+      "risk": "active",
+      "tools": [],
+      "minSandy": ">=0.2.0",
+      "license": "Apache-2.0",
+      "ref": "privilege-escalation@0.1.0",
+      "baseUrl": "https://raw.githubusercontent.com/xkaper001/sandy-skills/privilege-escalation%400.1.0/plugins/privilege-escalation",
+      "skills": [
+        {
+          "name": "linux-privesc-enum",
+          "description": "Plan a thorough, low-noise Linux privilege-escalation enumeration on a host you already have access to: which vectors to check and how to save output for review. Use when starting post-access enumeration.",
+          "risk": "active",
+          "tools": []
+        },
+        {
+          "name": "privesc-findings-triage",
+          "description": "Read saved Linux enumeration output (manual commands or a LinPEAS-style report) and turn it into ranked, evidence-backed escalation leads without shipping exploit payloads. Use when the operator has enumeration output.",
+          "risk": "passive",
+          "tools": []
+        }
+      ],
+      "files": [
+        {
+          "path": "skills/linux-privesc-enum/SKILL.md",
+          "sha256": "09d8c8eba290341781d7f337302738269914b283a1d4692b0af97b64bb8e4ba7",
+          "size": 2732
+        },
+        {
+          "path": "skills/privesc-findings-triage/SKILL.md",
+          "sha256": "62a6064ee1108be7fea9d99e855859aee12221ee31649c4b38db57b677a3cadb",
+          "size": 2479
+        }
+      ]
+    },
+    {
+      "name": "reporting",
+      "displayName": "Reporting",
+      "version": "0.1.0",
+      "description": "Turn reviewed findings into client-ready writing. An executive summary for leadership and a prioritised remediation plan for engineering.",
+      "category": "reporting",
+      "kind": "standalone",
+      "autoInstall": false,
+      "risk": "passive",
+      "tools": [],
+      "minSandy": ">=0.2.0",
+      "license": "Apache-2.0",
+      "ref": "reporting@0.1.0",
+      "baseUrl": "https://raw.githubusercontent.com/xkaper001/sandy-skills/reporting%400.1.0/plugins/reporting",
+      "skills": [
+        {
+          "name": "executive-summary",
+          "description": "Write a one-page executive summary of an engagement for non-technical leadership, from saved findings only. Use when the operator asks for an executive summary, a management overview, or the opening section of a report.",
+          "risk": "passive",
+          "tools": []
+        },
+        {
+          "name": "remediation-plan",
+          "description": "Turn saved findings into a prioritised remediation plan with owners, effort, quick wins and verification steps. Use when the operator or client asks what to fix first, wants a remediation roadmap, or is planning a retest.",
+          "risk": "passive",
+          "tools": []
+        }
+      ],
+      "files": [
+        {
+          "path": "skills/executive-summary/SKILL.md",
+          "sha256": "c53a6225c360826ced9691c71c4b0f3d032fc8353964e25300198457fed87088",
+          "size": 2049
+        },
+        {
+          "path": "skills/remediation-plan/SKILL.md",
+          "sha256": "04b919674397a998e3f08e033a26ba3a8295ebb0340583767f8978bdfa1ce6c6",
+          "size": 1852
+        }
+      ]
+    },
+    {
+      "name": "sqlmap",
+      "displayName": "sqlmap",
+      "version": "0.1.0",
+      "description": "Plan scoped, low-risk sqlmap testing for confirmed injection points and triage its output into verified findings. Intrusive: off by default.",
+      "category": "web",
+      "kind": "tool",
+      "autoInstall": false,
+      "risk": "intrusive",
+      "tools": [
+        {
+          "id": "sqlmap",
+          "bin": "sqlmap",
+          "versions": ">=1.6"
+        }
+      ],
+      "minSandy": ">=0.2.0",
+      "license": "Apache-2.0",
+      "ref": "sqlmap@0.1.0",
+      "baseUrl": "https://raw.githubusercontent.com/xkaper001/sandy-skills/sqlmap%400.1.0/plugins/sqlmap",
+      "skills": [
+        {
+          "name": "sqlmap-injection-testing",
+          "description": "Plan a scoped, least-impact sqlmap run against a parameter you already suspect is injectable: set detection level, risk, techniques and safeguards. Use before running sqlmap, and only where exploitation is authorised.",
+          "risk": "intrusive",
+          "tools": [
+            "sqlmap"
+          ]
+        },
+        {
+          "name": "sqlmap-results-triage",
+          "description": "Read saved sqlmap output and session logs to confirm what was proven, what data was touched, and the real impact, with citations. Use when the operator has sqlmap results.",
+          "risk": "passive",
+          "tools": [
+            "sqlmap"
+          ]
+        }
+      ],
+      "files": [
+        {
+          "path": "skills/sqlmap-injection-testing/SKILL.md",
+          "sha256": "03c722976cc9518a17a91c2451e11f09b22c45e031e1f767929fd53364423361",
+          "size": 2691
+        },
+        {
+          "path": "skills/sqlmap-results-triage/SKILL.md",
+          "sha256": "504911bd389bffdffcac9428efdaddbc1f128b21674449e32229c1ef8a4fc4f8",
+          "size": 2086
+        }
+      ]
+    },
+    {
+      "name": "tshark",
+      "displayName": "TShark",
+      "version": "0.1.0",
+      "description": "Plan scoped packet captures and triage saved capture files into cited leads, without sending traffic to targets.",
+      "category": "network",
+      "kind": "tool",
+      "autoInstall": false,
+      "risk": "passive",
+      "tools": [
+        {
+          "id": "tshark",
+          "bin": "tshark",
+          "versions": ">=3.6"
+        }
+      ],
+      "minSandy": ">=0.2.0",
+      "license": "Apache-2.0",
+      "ref": "tshark@0.1.0",
+      "baseUrl": "https://raw.githubusercontent.com/xkaper001/sandy-skills/tshark%400.1.0/plugins/tshark",
+      "skills": [
+        {
+          "name": "tshark-capture-plan",
+          "description": "Plan a scoped, privacy-aware packet capture: choose the interface, capture filter, rotation and storage so the saved pcap is useful and minimal. Use before capturing traffic.",
+          "risk": "passive",
+          "tools": [
+            "tshark"
+          ]
+        },
+        {
+          "name": "tshark-traffic-triage",
+          "description": "Read a saved pcap with TShark display filters to extract protocols, hosts, cleartext credentials and anomalies into cited leads. Use when the operator has a capture file.",
+          "risk": "passive",
+          "tools": [
+            "tshark"
+          ]
+        }
+      ],
+      "files": [
+        {
+          "path": "skills/tshark-capture-plan/SKILL.md",
+          "sha256": "0a1cda34728c2f23e956095fb104270785063f7aa30b0864e689cbe4f87c3b7a",
+          "size": 2065
+        },
+        {
+          "path": "skills/tshark-traffic-triage/SKILL.md",
+          "sha256": "360bc0eaa25e0aab46e882c445d0e679683814a3e77ae6c04208fa2385aa0927",
+          "size": 2146
+        }
+      ]
+    },
+    {
+      "name": "web-methodology",
+      "displayName": "Web Test Methodology",
+      "version": "0.1.0",
+      "description": "Build a scoped, risk-aware web application test plan from the rules of engagement and saved recon, organised by the OWASP Web Security Testing Guide areas.",
+      "category": "methodology",
+      "kind": "standalone",
+      "autoInstall": false,
+      "risk": "active",
+      "tools": [],
+      "minSandy": ">=0.2.0",
+      "license": "Apache-2.0",
+      "ref": "web-methodology@0.1.0",
+      "baseUrl": "https://raw.githubusercontent.com/xkaper001/sandy-skills/web-methodology%400.1.0/plugins/web-methodology",
+      "skills": [
+        {
+          "name": "web-test-plan",
+          "description": "Build a scoped web application test plan from the rules of engagement and saved recon, organised by OWASP Web Security Testing Guide areas, with each check marked passive or target-facing. Use when the operator starts a web app engagement or asks what to test next on an in-scope site.",
+          "risk": "active",
+          "tools": []
+        }
+      ],
+      "files": [
+        {
+          "path": "skills/web-test-plan/SKILL.md",
+          "sha256": "83f3b43a653857a543e031b04361b814ded20fe55947a8621ace241b366d5d06",
+          "size": 2270
+        },
+        {
+          "path": "skills/web-test-plan/references/wstg-areas.md",
+          "sha256": "33c008999b693435c9281ed528a5cf2de59870b105b22c6d414829eb5e73ca83",
+          "size": 1637
+        }
+      ]
+    },
+    {
+      "name": "whatweb",
+      "displayName": "WhatWeb",
+      "version": "0.1.0",
+      "description": "Plan WhatWeb fingerprinting at the right aggression level and turn saved WhatWeb output into technology and version leads.",
+      "category": "web",
+      "kind": "tool",
+      "autoInstall": false,
+      "risk": "active",
+      "tools": [
+        {
+          "id": "whatweb",
+          "bin": "whatweb",
+          "versions": ">=0.5.0"
+        }
+      ],
+      "minSandy": ">=0.2.0",
+      "license": "Apache-2.0",
+      "ref": "whatweb@0.1.0",
+      "baseUrl": "https://raw.githubusercontent.com/xkaper001/sandy-skills/whatweb%400.1.0/plugins/whatweb",
+      "skills": [
+        {
+          "name": "whatweb-fingerprinting",
+          "description": "Plan a WhatWeb run against an approved web target at the right aggression level and produce the exact command with JSON or XML output for later review. Use when the operator wants to identify the web stack, CMS, frameworks or server software of an in-scope site.",
+          "risk": "active",
+          "tools": [
+            "whatweb"
+          ]
+        },
+        {
+          "name": "whatweb-results-triage",
+          "description": "Read saved WhatWeb output (JSON, XML or brief log) and turn it into technology, version and exposure leads with confidence and citations. Use when the operator has WhatWeb results or asks what a site is running.",
+          "risk": "passive",
+          "tools": [
+            "whatweb"
+          ]
+        }
+      ],
+      "files": [
+        {
+          "path": "skills/whatweb-fingerprinting/SKILL.md",
+          "sha256": "b07a9de2b82966ce78f3696ce2314a433a3b6f3c58b0ddf9062c86996bf1abe1",
+          "size": 2283
+        },
+        {
+          "path": "skills/whatweb-results-triage/SKILL.md",
+          "sha256": "f795d4c3f130126d3405ce9b63c06668a4e8d84d2290af57e0ce6d497b121a21",
+          "size": 2229
+        }
+      ]
+    }
+  ],
+  "renames": {}
+}

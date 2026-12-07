@@ -5,6 +5,18 @@
   },
   "plugins": [
     {
+      "name": "burp",
+      "source": {
+        "source": "local",
+        "path": "./plugins/burp"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "web"
+    },
+    {
       "name": "core",
       "source": {
         "source": "local",
@@ -15,6 +27,30 @@
         "authentication": "ON_INSTALL"
       },
       "category": "workflow"
+    },
+    {
+      "name": "ffuf",
+      "source": {
+        "source": "local",
+        "path": "./plugins/ffuf"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "web"
+    },
+    {
+      "name": "nikto",
+      "source": {
+        "source": "local",
+        "path": "./plugins/nikto"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "web"
     },
     {
       "name": "nmap",
@@ -29,6 +65,30 @@
       "category": "discovery"
     },
     {
+      "name": "nuclei",
+      "source": {
+        "source": "local",
+        "path": "./plugins/nuclei"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "web"
+    },
+    {
+      "name": "privilege-escalation",
+      "source": {
+        "source": "local",
+        "path": "./plugins/privilege-escalation"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "methodology"
+    },
+    {
       "name": "reporting",
       "source": {
         "source": "local",
@@ -39,6 +99,30 @@
         "authentication": "ON_INSTALL"
       },
       "category": "reporting"
+    },
+    {
+      "name": "sqlmap",
+      "source": {
+        "source": "local",
+        "path": "./plugins/sqlmap"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "web"
+    },
+    {
+      "name": "tshark",
+      "source": {
+        "source": "local",
+        "path": "./plugins/tshark"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "network"
     },
     {
       "name": "web-methodology",

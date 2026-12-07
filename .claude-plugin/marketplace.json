@@ -8,6 +8,41 @@
   },
   "plugins": [
     {
+      "name": "burp",
+      "source": "./plugins/burp",
+      "displayName": "Burp Suite",
+      "description": "Work with Burp Suite through PortSwigger's MCP Server extension. Triage proxy history and scanner issues into cited leads, and verify one suspicion at a time with single scoped requests or Repeater tabs.",
+      "version": "0.1.0",
+      "category": "web",
+      "tags": [
+        "tool-skills",
+        "burp",
+        "burp-suite",
+        "proxy",
+        "mcp",
+        "web",
+        "repeater"
+      ],
+      "license": "Apache-2.0",
+      "homepage": "https://sandy-skills.xkaper.workers.dev/plugins/burp/",
+      "metadata": {
+        "sandy": {
+          "kind": "tool",
+          "risk": "active",
+          "tools": [
+            {
+              "id": "burpsuite",
+              "bin": "burpsuite"
+            }
+          ],
+          "minSandy": ">=0.3.0",
+          "mcp": [
+            "burp"
+          ]
+        }
+      }
+    },
+    {
       "name": "core",
       "source": "./plugins/core",
       "displayName": "Sandy Core",
@@ -28,6 +63,68 @@
           "kind": "standalone",
           "risk": "passive",
           "tools": [],
+          "minSandy": ">=0.2.0"
+        }
+      }
+    },
+    {
+      "name": "ffuf",
+      "source": "./plugins/ffuf",
+      "displayName": "ffuf",
+      "description": "Plan scoped ffuf content and parameter fuzzing with the right wordlist and filters, and triage saved results into real discoveries.",
+      "version": "0.1.0",
+      "category": "web",
+      "tags": [
+        "tool-skills",
+        "ffuf",
+        "fuzzing",
+        "content-discovery",
+        "dast"
+      ],
+      "license": "Apache-2.0",
+      "homepage": "https://sandy-skills.xkaper.workers.dev/plugins/ffuf/",
+      "metadata": {
+        "sandy": {
+          "kind": "tool",
+          "risk": "active",
+          "tools": [
+            {
+              "id": "ffuf",
+              "bin": "ffuf",
+              "versions": ">=2.0"
+            }
+          ],
+          "minSandy": ">=0.2.0"
+        }
+      }
+    },
+    {
+      "name": "nikto",
+      "source": "./plugins/nikto",
+      "displayName": "Nikto",
+      "description": "Plan scoped Nikto web server scans and triage saved Nikto output into cited, de-duplicated findings.",
+      "version": "0.1.0",
+      "category": "web",
+      "tags": [
+        "tool-skills",
+        "nikto",
+        "web-server",
+        "scan",
+        "misconfiguration"
+      ],
+      "license": "Apache-2.0",
+      "homepage": "https://sandy-skills.xkaper.workers.dev/plugins/nikto/",
+      "metadata": {
+        "sandy": {
+          "kind": "tool",
+          "risk": "active",
+          "tools": [
+            {
+              "id": "nikto",
+              "bin": "nikto",
+              "versions": ">=2.1"
+            }
+          ],
           "minSandy": ">=0.2.0"
         }
       }
@@ -64,6 +161,62 @@
       }
     },
     {
+      "name": "nuclei",
+      "source": "./plugins/nuclei",
+      "displayName": "Nuclei",
+      "description": "Select Nuclei templates by scope and risk, and triage saved Nuclei findings into verified, cited leads.",
+      "version": "0.1.0",
+      "category": "web",
+      "tags": [
+        "tool-skills",
+        "nuclei",
+        "templates",
+        "dast",
+        "cve"
+      ],
+      "license": "Apache-2.0",
+      "homepage": "https://sandy-skills.xkaper.workers.dev/plugins/nuclei/",
+      "metadata": {
+        "sandy": {
+          "kind": "tool",
+          "risk": "active",
+          "tools": [
+            {
+              "id": "nuclei",
+              "bin": "nuclei",
+              "versions": ">=3.0"
+            }
+          ],
+          "minSandy": ">=0.2.0"
+        }
+      }
+    },
+    {
+      "name": "privilege-escalation",
+      "source": "./plugins/privilege-escalation",
+      "displayName": "Privilege Escalation",
+      "description": "A scoped Linux privilege-escalation methodology: plan host enumeration and triage the results into ranked, evidence-backed escalation leads.",
+      "version": "0.1.0",
+      "category": "methodology",
+      "tags": [
+        "standalone",
+        "privesc",
+        "linux",
+        "post-exploitation",
+        "enumeration"
+      ],
+      "license": "Apache-2.0",
+      "homepage": "https://sandy-skills.xkaper.workers.dev/plugins/privilege-escalation/",
+      "metadata": {
+        "sandy": {
+          "kind": "standalone",
+          "risk": "active",
+          "tools": [],
+          "minSandy": ">=0.2.0"
+        }
+      }
+    },
+    {
       "name": "reporting",
       "source": "./plugins/reporting",
       "displayName": "Reporting",
@@ -84,6 +237,68 @@
           "kind": "standalone",
           "risk": "passive",
           "tools": [],
+          "minSandy": ">=0.2.0"
+        }
+      }
+    },
+    {
+      "name": "sqlmap",
+      "source": "./plugins/sqlmap",
+      "displayName": "sqlmap",
+      "description": "Plan scoped, low-risk sqlmap testing for confirmed injection points and triage its output into verified findings. Intrusive: off by default.",
+      "version": "0.1.0",
+      "category": "web",
+      "tags": [
+        "tool-skills",
+        "sqlmap",
+        "sql-injection",
+        "dast",
+        "database"
+      ],
+      "license": "Apache-2.0",
+      "homepage": "https://sandy-skills.xkaper.workers.dev/plugins/sqlmap/",
+      "metadata": {
+        "sandy": {
+          "kind": "tool",
+          "risk": "intrusive",
+          "tools": [
+            {
+              "id": "sqlmap",
+              "bin": "sqlmap",
+              "versions": ">=1.6"
+            }
+          ],
+          "minSandy": ">=0.2.0"
+        }
+      }
+    },
+    {
+      "name": "tshark",
+      "source": "./plugins/tshark",
+      "displayName": "TShark",
+      "description": "Plan scoped packet captures and triage saved capture files into cited leads, without sending traffic to targets.",
+      "version": "0.1.0",
+      "category": "network",
+      "tags": [
+        "tool-skills",
+        "tshark",
+        "pcap",
+        "traffic-analysis",
+        "forensics"
+      ],
+      "license": "Apache-2.0",
+      "homepage": "https://sandy-skills.xkaper.workers.dev/plugins/tshark/",
+      "metadata": {
+        "sandy": {
+          "kind": "tool",
+          "risk": "passive",
+          "tools": [
+            {
+              "id": "tshark",
+              "bin": "tshark",
+              "versions": ">=3.6"
+            }
+          ],
           "minSandy": ">=0.2.0"
         }
       }

@@ -1,0 +1,14 @@
+name: tshark
+displayName: TShark
+version: 0.1.0
+description: "Plan scoped packet captures and triage saved capture files into cited leads, without sending traffic to targets."
+kind: tool
+category: network
+keywords: [tshark, pcap, traffic-analysis, forensics]
+tools:
+  - id: tshark
+    bin: tshark
+    versions: ">=3.6"
+risk: passive
+sandy: ">=0.2.0"
+license: Apache-2.0

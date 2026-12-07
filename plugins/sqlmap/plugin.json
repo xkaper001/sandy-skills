@@ -1,0 +1,28 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "sqlmap",
+  "version": "0.1.0",
+  "description": "Plan scoped, low-risk sqlmap testing for confirmed injection points and triage its output into verified findings. Intrusive: off by default.",
+  "author": {
+    "name": "Sandy maintainers",
+    "url": "https://github.com/xkaper001/sandy-skills"
+  },
+  "homepage": "https://sandy-skills.xkaper.workers.dev/plugins/sqlmap/",
+  "repository": "https://github.com/xkaper001/sandy-skills",
+  "license": "Apache-2.0",
+  "keywords": [
+    "sqlmap",
+    "sql-injection",
+    "dast",
+    "database"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "sqlmap",
+        "shortDescription": "Plan scoped, low-risk sqlmap testing for confirmed injection points and triage its output into verified findings. Intrusive: off by default.",
+        "category": "web"
+      }
+    }
+  }
+}

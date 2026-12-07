@@ -34,7 +34,7 @@ export function portablePluginJson(c: RegistryConfig, p: Plugin) {
   };
 }
 
-const sandyMeta = (p: Plugin) => ({ sandy: { kind: p.spec.kind, risk: p.spec.risk, tools: p.spec.tools, minSandy: p.spec.sandy } });
+const sandyMeta = (p: Plugin) => ({ sandy: { kind: p.spec.kind, risk: p.spec.risk, tools: p.spec.tools, minSandy: p.spec.sandy, ...(p.spec.mcp?.length ? { mcp: p.spec.mcp } : {}) } });
 
 export function claudeMarketplace(c: RegistryConfig, ps: Plugin[]) {
   return {
@@ -73,6 +73,7 @@ export function registryIndex(c: RegistryConfig, ps: Plugin[], generated = new D
       return {
         name: p.spec.name, displayName: p.spec.displayName, version: p.spec.version, description: p.spec.description,
         category: p.spec.category, kind: p.spec.kind, autoInstall: p.spec.kind === "standalone" && !!p.spec.autoInstall, risk: p.spec.risk, tools: p.spec.tools, minSandy: p.spec.sandy, license: p.spec.license,
+        ...(p.spec.mcp?.length ? { mcp: p.spec.mcp } : {}),
         ref, baseUrl: local ? `file://${p.dir}` : `${c.rawBase}/${encodeURIComponent(ref)}/plugins/${p.spec.name}`,
         skills: p.skills.map((s) => ({ name: s.name, description: String(s.frontmatter.description ?? ""), risk: meta(s, "sandy.risk") ?? p.spec.risk, tools: skillTools(s) })),
         files: pluginFiles(p),

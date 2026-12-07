@@ -56,6 +56,8 @@ export function lintPlugin(p: Plugin, root = ROOT): Problem[] {
   if (s.autoInstall !== undefined && (typeof s.autoInstall !== "boolean" || s.kind !== "standalone")) add(rel, "autoInstall is a boolean for standalone plugins only (tool plugins install when their tool is detected)");
   if (s.autoInstall && s.risk !== "passive") add(rel, "only passive standalone plugins may install for everyone (autoInstall)");
   for (const t of s.tools) if (!NAME_RE.test(t.id) || !t.bin) add(rel, `tool ${JSON.stringify(t)} needs a kebab-case id and a bin`);
+  if (s.mcp !== undefined && (!Array.isArray(s.mcp) || s.mcp.some((m) => typeof m !== "string" || !NAME_RE.test(m)))) add(rel, "mcp must be a list of kebab-case Sandy MCP preset ids");
+  if (s.mcp?.length && s.kind !== "tool") add(rel, "only tool plugins can pair with an MCP server (mcp)");
   if (!p.skills.length) add(rel, "plugin has no skills");
 
   // Only markdown/text under skills/, no symlinks, no scripts in v1.

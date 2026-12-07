@@ -49,7 +49,7 @@ test("plugin kinds: tool plugins need tools, standalone ones must not have them,
   expect(msg("web-methodology")).toContain("only passive standalone plugins");
   expect(msg("whatweb")).toContain("kind must be one of");
   const idx = registryIndex(loadConfig(), loadPlugins());
-  expect(idx.plugins.map((p) => [p.name, p.kind, p.autoInstall])).toEqual([["core", "standalone", true], ["nmap", "tool", false], ["reporting", "standalone", false], ["web-methodology", "standalone", false], ["whatweb", "tool", false]]);
+  expect(idx.plugins.map((p) => [p.name, p.kind, p.autoInstall])).toEqual([["burp", "tool", false], ["core", "standalone", true], ["ffuf", "tool", false], ["nikto", "tool", false], ["nmap", "tool", false], ["nuclei", "tool", false], ["privilege-escalation", "standalone", false], ["reporting", "standalone", false], ["sqlmap", "tool", false], ["tshark", "tool", false], ["web-methodology", "standalone", false], ["whatweb", "tool", false]]);
 });
 
 test("a valid new skill passes", () => {
@@ -115,4 +115,16 @@ test("website: a page per plugin and skill, install commands, escaped HTML, conf
   expect(headers.split("\n").every((l) => l.length <= 2000)).toBe(true);
   expect(readFileSync(join(out, "sitemap.xml"), "utf8")).toContain("https://sandy-skills.acme.workers.dev/skills/whatweb-fingerprinting/");
   expect(existsSync(join(out, "llms.txt"))).toBe(true);
+});
+
+test("a tool plugin can pair with a Sandy MCP preset; the index and site carry it", () => {
+  const idx = registryIndex(loadConfig(), loadPlugins());
+  expect(idx.plugins.find((p) => p.name === "burp")).toMatchObject({ mcp: ["burp"], kind: "tool" });
+  expect(idx.plugins.find((p) => p.name === "nmap")).not.toHaveProperty("mcp");
+  const d = copyRepo();
+  const f = join(d, "plugins/reporting/sandy.plugin.yaml");
+  writeFileSync(f, readFileSync(f, "utf8") + "mcp: [Burp_Suite]\n");
+  const msgs = lintPlugin(loadPlugins(d).find((p) => p.spec.name === "reporting")!, d).map((p) => p.message).join("\n");
+  expect(msgs).toContain("kebab-case Sandy MCP preset ids");
+  expect(msgs).toContain("only tool plugins can pair");
 });

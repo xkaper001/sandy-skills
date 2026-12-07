@@ -1,0 +1,14 @@
+name: sqlmap
+displayName: sqlmap
+version: 0.1.0
+description: "Plan scoped, low-risk sqlmap testing for confirmed injection points and triage its output into verified findings. Intrusive: off by default."
+kind: tool
+category: web
+keywords: [sqlmap, sql-injection, dast, database]
+tools:
+  - id: sqlmap
+    bin: sqlmap
+    versions: ">=1.6"
+risk: intrusive
+sandy: ">=0.2.0"
+license: Apache-2.0

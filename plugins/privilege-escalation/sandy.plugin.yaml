@@ -1,0 +1,11 @@
+name: privilege-escalation
+displayName: Privilege Escalation
+version: 0.1.0
+description: "A scoped Linux privilege-escalation methodology: plan host enumeration and triage the results into ranked, evidence-backed escalation leads."
+kind: standalone
+category: methodology
+keywords: [privesc, linux, post-exploitation, enumeration]
+tools: []
+risk: active
+sandy: ">=0.2.0"
+license: Apache-2.0
