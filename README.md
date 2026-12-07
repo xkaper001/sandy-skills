@@ -81,7 +81,7 @@ bun tools/sign.ts keygen ./keys     # prints the public key to pin in Sandy
 # store keys/signing.key as the SANDY_INDEX_SIGNING_KEY secret in the "release" environment, then delete it
 ```
 
-Then set `siteUrl` in `sandy.registry.yaml` to the Worker's workers.dev address (replace `ACCOUNT`), run `bun run build`, and set up Cloudflare (below).
+`siteUrl` in `sandy.registry.yaml` is the Worker's workers.dev address (https://sandy-skills.xkaper.workers.dev). If it ever changes, edit it there and run `bun run build`.
 
 ## Hosting on Cloudflare
 

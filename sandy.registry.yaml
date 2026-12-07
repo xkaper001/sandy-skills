@@ -6,10 +6,9 @@ owner:
   name: Sandy maintainers
   url: https://github.com/xkaper001/sandy-skills
 repo: xkaper001/sandy-skills
-# Public skills website, served by the Cloudflare Worker below on its workers.dev address:
-# https://<worker>.<your-account-subdomain>.workers.dev. Replace ACCOUNT with your account's
-# workers.dev subdomain (Workers & Pages → Overview). The signed index is at <siteUrl>/index.json.
-siteUrl: https://sandy-skills.ACCOUNT.workers.dev
+# Public skills website, served by the Cloudflare Worker below on its workers.dev address
+# (https://<worker>.<account-subdomain>.workers.dev). The signed index is at <siteUrl>/index.json.
+siteUrl: https://sandy-skills.xkaper.workers.dev
 # Cloudflare Worker (static assets only) that serves the website and the index.
 # Its name is the first part of the workers.dev hostname in siteUrl.
 cloudflare:

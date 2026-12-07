@@ -126,7 +126,8 @@ export async function missingBumps(base: string, root = ROOT): Promise<Problem[]
   };
   const diff = await run(["diff", "--name-only", `${base}...HEAD`, "--", "plugins/"]);
   if (diff.code !== 0) return [{ where: base, message: "could not diff against base ref" }];
-  const changed = new Set(diff.out.split("\n").map((l) => l.split("/")[1]).filter(Boolean));
+  // Only skill content counts: generated manifests (homepage URLs etc.) change without a release.
+  const changed = new Set(diff.out.split("\n").filter((l) => l.split("/")[2] === "skills").map((l) => l.split("/")[1]).filter(Boolean));
   const out: Problem[] = [];
   for (const p of loadPlugins(root)) {
     if (!changed.has(p.spec.name)) continue;
