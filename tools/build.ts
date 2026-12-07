@@ -82,24 +82,25 @@ export function registryIndex(c: RegistryConfig, ps: Plugin[], generated = new D
   };
 }
 
-/** Cloudflare Worker with static assets only (no script): serves dist/site, custom domain from siteUrl. */
+/** Cloudflare Worker with static assets only (no script), served on its workers.dev address. */
 export function wranglerConfig(c: RegistryConfig) {
+  const name = c.cloudflare?.worker ?? "sandy-skills";
   const host = new URL(c.siteUrl).host;
+  if (!host.endsWith(".workers.dev") || host.split(".")[0] !== name) throw new Error(`siteUrl must be https://${name}.<account-subdomain>.workers.dev (got ${c.siteUrl})`);
   return {
     $schema: "node_modules/wrangler/config-schema.json",
-    name: c.cloudflare?.worker ?? "sandy-skills",
+    name,
     compatibility_date: "2026-12-07",
     assets: { directory: "./dist/site", not_found_handling: "404-page", html_handling: "auto-trailing-slash" },
-    workers_dev: c.cloudflare?.workersDev ?? true,
+    workers_dev: true,
     preview_urls: false,
-    routes: [{ pattern: host, custom_domain: true }],
   };
 }
 
 export function outputs(root = ROOT): Record<string, string> {
   const c = loadConfig(root), ps = loadPlugins(root);
   const out: Record<string, string> = {
-    "wrangler.jsonc": `// ${GENERATED_NOTE} Domain and Worker name come from sandy.registry.yaml.\n` + json(wranglerConfig(c)),
+    "wrangler.jsonc": `// ${GENERATED_NOTE} Worker name comes from sandy.registry.yaml.\n` + json(wranglerConfig(c)),
     ".claude-plugin/marketplace.json": json(claudeMarketplace(c, ps)),
     ".agents/plugins/marketplace.json": json(codexMarketplace(c, ps)),
   };

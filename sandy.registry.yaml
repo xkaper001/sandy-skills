@@ -6,13 +6,13 @@ owner:
   name: Sandy maintainers
   url: https://github.com/OWNER/sandy-skills
 repo: OWNER/sandy-skills                 # set to the real GitHub repo before the first release
-# Public skills website. The signed registry index is published at <siteUrl>/index.json,
-# so Sandy and the website always agree. The domain is not settled yet: change it here only.
-siteUrl: https://skills.sandy.ai
-# Cloudflare Worker (static assets) that serves the website and index. The custom domain comes
-# from siteUrl; the hostname's zone must be on Cloudflare.
+# Public skills website, served by the Cloudflare Worker below on its workers.dev address:
+# https://<worker>.<your-account-subdomain>.workers.dev. Replace ACCOUNT with your account's
+# workers.dev subdomain (Workers & Pages → Overview). The signed index is at <siteUrl>/index.json.
+siteUrl: https://sandy-skills.ACCOUNT.workers.dev
+# Cloudflare Worker (static assets only) that serves the website and the index.
+# Its name is the first part of the workers.dev hostname in siteUrl.
 cloudflare:
   worker: sandy-skills
-  workersDev: true                       # keep the *.workers.dev URL (marked noindex) until the domain is live
 # Where Sandy downloads skill files from, at each plugin's release tag.
 rawBase: https://raw.githubusercontent.com/OWNER/sandy-skills

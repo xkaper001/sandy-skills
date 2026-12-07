@@ -13,7 +13,7 @@ export interface RegistryConfig {
   marketplace: string; displayName: string; description: string;
   owner: { name: string; email?: string; url?: string };
   repo: string; siteUrl: string; rawBase: string;
-  cloudflare?: { worker?: string; workersDev?: boolean };
+  cloudflare?: { worker?: string };
 }
 export interface ToolReq { id: string; bin: string; versions?: string }
 export interface PluginSpec {

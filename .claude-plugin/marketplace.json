@@ -21,7 +21,7 @@
         "reporting"
       ],
       "license": "Apache-2.0",
-      "homepage": "https://skills.sandy.ai/plugins/core/",
+      "homepage": "https://sandy-skills.ACCOUNT.workers.dev/plugins/core/",
       "metadata": {
         "sandy": {
           "risk": "passive",
@@ -44,7 +44,7 @@
         "recon"
       ],
       "license": "Apache-2.0",
-      "homepage": "https://skills.sandy.ai/plugins/nmap/",
+      "homepage": "https://sandy-skills.ACCOUNT.workers.dev/plugins/nmap/",
       "metadata": {
         "sandy": {
           "risk": "active",
@@ -73,7 +73,7 @@
         "recon"
       ],
       "license": "Apache-2.0",
-      "homepage": "https://skills.sandy.ai/plugins/whatweb/",
+      "homepage": "https://sandy-skills.ACCOUNT.workers.dev/plugins/whatweb/",
       "metadata": {
         "sandy": {
           "risk": "active",

@@ -6,7 +6,7 @@
     "name": "Sandy maintainers",
     "url": "https://github.com/OWNER/sandy-skills"
   },
-  "homepage": "https://skills.sandy.ai/plugins/core/",
+  "homepage": "https://sandy-skills.ACCOUNT.workers.dev/plugins/core/",
   "repository": "https://github.com/OWNER/sandy-skills",
   "license": "Apache-2.0",
   "keywords": [

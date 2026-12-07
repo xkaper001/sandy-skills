@@ -59,7 +59,7 @@ jobs:
           packageManager: bun
           command: deploy --config wrangler.jsonc
       - name: Check the live index
-        continue-on-error: true   # the custom domain may not be live yet
+        continue-on-error: true   # informational: the edge may serve the previous index for up to 5 minutes
         run: |
           site=$(bun -e "console.log(Bun.YAML.parse(await Bun.file('sandy.registry.yaml').text()).siteUrl)")
           curl -fsS "$site/index.json" -o live.json && curl -fsS "$site/index.json.sig" -o live.json.sig

@@ -60,25 +60,32 @@ test("index lists every skill file with a matching hash, and the signature round
   expect(verifyIndex(bytes, sig, [other])).toBe(false);
 });
 
-test("wrangler config: assets-only Worker on the custom domain from siteUrl", () => {
+test("wrangler config: assets-only Worker on workers.dev, no custom domain", () => {
   const d = copyRepo();
-  writeFileSync(join(d, "sandy.registry.yaml"), readFileSync(join(d, "sandy.registry.yaml"), "utf8").replace(/siteUrl: .*/, "siteUrl: https://skills.example.com"));
+  const cfg = (url: string) => writeFileSync(join(d, "sandy.registry.yaml"), readFileSync(join(ROOT, "sandy.registry.yaml"), "utf8").replace(/siteUrl: .*/, `siteUrl: ${url}`));
+  cfg("https://sandy-skills.acme.workers.dev");
   const w = JSON.parse(outputs(d)["wrangler.jsonc"]!.replace(/^\/\/.*\n/, ""));
+  expect(w.name).toBe("sandy-skills");
   expect(w.main).toBeUndefined();
+  expect(w.workers_dev).toBe(true);
+  expect(w.routes).toBeUndefined();
   expect(w.assets).toEqual({ directory: "./dist/site", not_found_handling: "404-page", html_handling: "auto-trailing-slash" });
-  expect(w.routes).toEqual([{ pattern: "skills.example.com", custom_domain: true }]);
+  cfg("https://skills.example.com");
+  expect(() => outputs(d)).toThrow("workers.dev");
+  cfg("https://other-name.acme.workers.dev");
+  expect(() => outputs(d)).toThrow("workers.dev");
 });
 
 test("website: a page per plugin and skill, install commands, escaped HTML, configurable domain", () => {
   const d = copyRepo();
-  writeFileSync(join(d, "sandy.registry.yaml"), readFileSync(join(d, "sandy.registry.yaml"), "utf8").replace(/siteUrl: .*/, "siteUrl: https://skills.example.com"));
+  writeFileSync(join(d, "sandy.registry.yaml"), readFileSync(join(d, "sandy.registry.yaml"), "utf8").replace(/siteUrl: .*/, "siteUrl: https://sandy-skills.acme.workers.dev"));
   const sk = join(d, "plugins/core/skills/scope-check/SKILL.md");
   writeFileSync(sk, readFileSync(sk, "utf8") + "\n<script>alert(1)</script>\n");
   const out = join(d, "site");
   buildSite(out, d);
   const home = readFileSync(join(out, "index.html"), "utf8");
   expect(home).toContain('href="/plugins/nmap/"');
-  expect(home).toContain('<link rel="canonical" href="https://skills.example.com/">');
+  expect(home).toContain('<link rel="canonical" href="https://sandy-skills.acme.workers.dev/">');
   const page = readFileSync(join(out, "skills/scope-check/index.html"), "utf8");
   expect(page).not.toContain("<script>alert(1)</script>");
   expect(page).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
@@ -90,6 +97,6 @@ test("website: a page per plugin and skill, install commands, escaped HTML, conf
   expect(headers).toMatch(/\/index\.json\n  Access-Control-Allow-Origin: \*\n  Cache-Control: public, max-age=300/);
   expect(headers).toContain("/index.json.sig\n  Access-Control-Allow-Origin: *");
   expect(headers.split("\n").every((l) => l.length <= 2000)).toBe(true);
-  expect(readFileSync(join(out, "sitemap.xml"), "utf8")).toContain("https://skills.example.com/skills/whatweb-fingerprinting/");
+  expect(readFileSync(join(out, "sitemap.xml"), "utf8")).toContain("https://sandy-skills.acme.workers.dev/skills/whatweb-fingerprinting/");
   expect(existsSync(join(out, "llms.txt"))).toBe(true);
 });
