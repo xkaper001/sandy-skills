@@ -102,7 +102,7 @@ One-time setup:
 
 1. **Domain on Cloudflare.** The zone for the skills hostname (for example `sandy.ai` for `skills.sandy.ai`) must use Cloudflare nameservers. Don't create a DNS record for the `skills` hostname yourself: the deploy creates it, along with the certificate.
 2. **Account ID.** In the Cloudflare dashboard, open *Workers & Pages* (or the account home) and copy the **Account ID**.
-3. **API token.** *My Profile → API Tokens → Create Token*, use the **Edit Cloudflare Workers** template, and limit it to your account and the skills domain's zone.
+3. **API token.** *Manage Account → Account API Tokens → Create Token*, choose the **Edit Cloudflare Workers** template, and scope it to this account and the skills domain's zone only. If the first deploy can't create the custom domain, add *Zone → DNS → Edit* for that zone to the token.
 4. **GitHub secrets.** In the repo, create an environment named `release` (add yourself as a required reviewer), then add `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `SANDY_INDEX_SIGNING_KEY` to it.
 5. **Deploy.** Push to `main`. The first deploy creates the Worker, the `skills.<domain>` DNS record and its certificate. Until the domain is ready, the site is at `https://sandy-skills.<your-subdomain>.workers.dev`.
 
