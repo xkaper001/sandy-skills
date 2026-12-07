@@ -4,7 +4,7 @@
   "description": "Maintainer-curated skills for authorised penetration testing, one plugin per tool.",
   "owner": {
     "name": "Sandy maintainers",
-    "url": "https://github.com/OWNER/sandy-skills"
+    "url": "https://github.com/xkaper001/sandy-skills"
   },
   "plugins": [
     {

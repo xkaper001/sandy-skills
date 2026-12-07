@@ -90,7 +90,7 @@ test("website: a page per plugin and skill, install commands, escaped HTML, conf
   expect(page).not.toContain("<script>alert(1)</script>");
   expect(page).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
   const nmap = readFileSync(join(out, "skills/nmap-xml-triage/index.html"), "utf8");
-  expect(nmap).toContain("npx skills add OWNER/sandy-skills --skill nmap-xml-triage");
+  expect(nmap).toContain("npx skills add xkaper001/sandy-skills --skill nmap-xml-triage");
   expect(nmap).toContain("/plugin install nmap@sandy");
   expect(nmap).toContain("codex plugin add nmap@sandy");
   const headers = readFileSync(join(out, "_headers"), "utf8");

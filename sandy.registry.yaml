@@ -4,8 +4,8 @@ displayName: Sandy Skills
 description: Maintainer-curated skills for authorised penetration testing, one plugin per tool.
 owner:
   name: Sandy maintainers
-  url: https://github.com/OWNER/sandy-skills
-repo: OWNER/sandy-skills                 # set to the real GitHub repo before the first release
+  url: https://github.com/xkaper001/sandy-skills
+repo: xkaper001/sandy-skills
 # Public skills website, served by the Cloudflare Worker below on its workers.dev address:
 # https://<worker>.<your-account-subdomain>.workers.dev. Replace ACCOUNT with your account's
 # workers.dev subdomain (Workers & Pages → Overview). The signed index is at <siteUrl>/index.json.
@@ -15,4 +15,4 @@ siteUrl: https://sandy-skills.ACCOUNT.workers.dev
 cloudflare:
   worker: sandy-skills
 # Where Sandy downloads skill files from, at each plugin's release tag.
-rawBase: https://raw.githubusercontent.com/OWNER/sandy-skills
+rawBase: https://raw.githubusercontent.com/xkaper001/sandy-skills

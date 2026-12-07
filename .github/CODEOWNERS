@@ -1,8 +1,8 @@
-# Every change needs a maintainer review. Replace the handles below with real GitHub teams or users.
-*                         @OWNER/sandy-maintainers
-/tools/                   @OWNER/sandy-maintainers
-/.github/                 @OWNER/sandy-maintainers
-# Active and intrusive plugins need a second reviewer from the offsec review group
-# (enforce "2 approvals" for these paths with a branch ruleset).
-/plugins/nmap/            @OWNER/sandy-maintainers @OWNER/sandy-offsec-review
-/plugins/whatweb/         @OWNER/sandy-maintainers @OWNER/sandy-offsec-review
+# Every change needs a review from a code owner (turn on "Require review from Code Owners"
+# in a branch ruleset for main). Add more maintainers here as the project grows; once there
+# are two, require two approvals for the active plugins below.
+*                         @xkaper001
+/tools/                   @xkaper001
+/.github/                 @xkaper001
+/plugins/nmap/            @xkaper001
+/plugins/whatweb/         @xkaper001

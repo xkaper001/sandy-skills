@@ -14,15 +14,15 @@ Maintainer-curated skills for **authorised** penetration testing, one plugin per
 # Sandy: automatic. Sandy installs the plugin for every tool it detects on the tools host.
 
 # Any agent, through the open skills CLI
-npx skills add OWNER/sandy-skills                         # pick interactively
-npx skills add OWNER/sandy-skills --skill nmap-xml-triage -a claude-code
+npx skills add xkaper001/sandy-skills                         # pick interactively
+npx skills add xkaper001/sandy-skills --skill nmap-xml-triage -a claude-code
 
 # Claude Code
-/plugin marketplace add OWNER/sandy-skills
+/plugin marketplace add xkaper001/sandy-skills
 /plugin install nmap@sandy
 
 # Codex
-codex plugin marketplace add OWNER/sandy-skills
+codex plugin marketplace add xkaper001/sandy-skills
 codex plugin add nmap@sandy
 ```
 
@@ -81,7 +81,7 @@ bun tools/sign.ts keygen ./keys     # prints the public key to pin in Sandy
 # store keys/signing.key as the SANDY_INDEX_SIGNING_KEY secret in the "release" environment, then delete it
 ```
 
-Then set `repo`, `owner`, `siteUrl` and `rawBase` in `sandy.registry.yaml`, replace `OWNER` in `.github/CODEOWNERS`, run `bun run build`, and set up Cloudflare (below).
+Then set `siteUrl` in `sandy.registry.yaml` to the Worker's workers.dev address (replace `ACCOUNT`), run `bun run build`, and set up Cloudflare (below).
 
 ## Hosting on Cloudflare
 
